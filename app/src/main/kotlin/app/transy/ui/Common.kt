@@ -24,7 +24,11 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -66,6 +70,7 @@ fun Page(
     CompositionLocalProvider(LocalGlassSource provides source) {
         Scaffold(
             containerColor = Color.Transparent,
+            contentColor = LocalPalette.current.ink,
             topBar = {
                 Box {
                     if (beneath || frost > 0f) {
@@ -95,6 +100,16 @@ fun Page(
         }
     }
 }
+
+/** Lets scrolled text fade out at the top edge instead of being cut through. */
+fun Modifier.fadeTop(visible: () -> Boolean): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        if (visible()) {
+            val fade = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), endY = 28.dp.toPx())
+            drawRect(fade, blendMode = BlendMode.DstIn)
+        }
+    }
 
 /** 75_000 -> "1:15", with hours only when needed. */
 fun formatTime(ms: Long): String {

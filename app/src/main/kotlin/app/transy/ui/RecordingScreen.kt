@@ -192,7 +192,7 @@ private fun LiveText(
     val rows = if (sentences.isEmpty() || sentences.last().last() in ".?!。？！") sentences + "" else sentences
     LaunchedEffect(rows.size, rows.last(), unsettled) { follower.grew(rows.lastIndex) }
     LazyColumn(
-        modifier.fillMaxWidth().testTag("live text"),
+        modifier.fillMaxWidth().fadeTop { follower.list.canScrollBackward }.testTag("live text"),
         state = follower.list,
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = bottom + 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
