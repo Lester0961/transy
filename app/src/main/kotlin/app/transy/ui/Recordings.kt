@@ -71,16 +71,20 @@ fun HomeScreen(
         scrolled = { list.canScrollBackward },
         actions = { IconAction(R.drawable.ic_settings, R.string.settings, onSettings) },
         dock = {
-            Row(
-                Modifier.fillMaxWidth().padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                LanguageButton(language, languages, onLanguage, onAddLanguage)
-                PillButton(
-                    stringResource(R.string.record), R.drawable.ic_mic, onRecord,
-                    Modifier.weight(1f).becomes("record", 420), enabled = language in languages,
-                )
+            if (languages.isEmpty()) {
+                PillButton(stringResource(R.string.add_language), null, onAddLanguage, Modifier.fillMaxWidth().padding(12.dp))
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    LanguageButton(language, languages, onLanguage)
+                    PillButton(
+                        stringResource(R.string.record), R.drawable.ic_mic, onRecord,
+                        Modifier.weight(1f).becomes("record", 420),
+                    )
+                }
             }
         },
     ) { padding ->
@@ -90,7 +94,7 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
             ) {
                 Text(stringResource(R.string.home_empty), style = MaterialTheme.typography.headlineSmall)
-                Text(stringResource(R.string.home_empty_hint), color = LocalPalette.current.muted)
+                Text(stringResource(if (languages.isEmpty()) R.string.home_no_language else R.string.home_empty_hint), color = LocalPalette.current.muted)
             }
         }
         LazyColumn(Modifier.fillMaxSize().testTag("recordings"), state = list, contentPadding = padding) {
@@ -108,18 +112,17 @@ fun HomeScreen(
 }
 
 @Composable
-private fun LanguageButton(language: String, languages: List<String>, onLanguage: (String) -> Unit, onAdd: () -> Unit) {
+private fun LanguageButton(language: String, languages: List<String>, onLanguage: (String) -> Unit) {
     var menu by remember { mutableStateOf(false) }
-    val none = languages.isEmpty()
-    val label = if (none) stringResource(R.string.add_language) else stringResource(R.string.record_in, languageName(language))
+    val label = stringResource(R.string.record_in, languageName(language))
     Box {
         TextButton(
-            { if (none) onAdd() else menu = true },
+            { menu = true },
             Modifier.heightIn(min = 52.dp).semantics { contentDescription = label },
             colors = ButtonDefaults.textButtonColors(contentColor = LocalPalette.current.ink),
         ) {
-            Text(if (none) label else languageName(language), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (!none) Icon(painterResource(R.drawable.ic_expand), null, Modifier.padding(start = 4.dp).size(20.dp))
+            Text(languageName(language), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(painterResource(R.drawable.ic_expand), null, Modifier.padding(start = 4.dp).size(20.dp))
         }
         DropdownMenu(menu, onDismissRequest = { menu = false }) {
             languages.forEach { code ->

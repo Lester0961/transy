@@ -66,7 +66,7 @@ abstract class LibraryDao {
 
     @Query(
         "SELECT Recording.*, (SELECT text FROM segment WHERE recordingId = Recording.id ORDER BY startMs, id LIMIT 1) " +
-            "AS preview FROM Recording ORDER BY createdAt DESC",
+            "AS preview FROM Recording WHERE state != 'RECORDING' ORDER BY createdAt DESC",
     )
     abstract fun summaries(): Flow<List<RecordingSummary>>
 

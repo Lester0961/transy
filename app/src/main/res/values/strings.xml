@@ -56,4 +56,5 @@
     <string name="glass_hint">Controls blur what is behind them.</string>
     <string name="glass_unavailable">Off for now: battery saver is on, or this phone does not support it.</string>
     <string name="recordings">Recordings</string>
+    <string name="home_no_language">Add a language first. It is a download of about 40 MB.</string>
 </resources>

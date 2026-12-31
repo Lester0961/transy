@@ -12,8 +12,10 @@ import java.io.File
 import java.io.FileInputStream
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -79,7 +81,7 @@ class TourTest {
         }
         ActivityScenario.launch(MainActivity::class.java).use {
             waitUntil("home") { find("Record") != null }
-            val film = automation.executeShellCommand("screenrecord --time-limit 40 --size 720x1600 /sdcard/Movies/tour.mp4")
+            val film = automation.executeShellCommand("screenrecord --time-limit 60 --size 720x1600 /sdcard/Movies/tour.mp4")
             Thread.sleep(2_000)
             tap("Record")
             Thread.sleep(14_000)
@@ -91,6 +93,16 @@ class TourTest {
             waitUntil("the finished transcript", 60_000) { find("Play") != null }
             Thread.sleep(1_000)
             tap("Play")
+            Thread.sleep(5_000)
+            val title = runBlocking { app.library.recordings.first() }.first().title
+            tap("Back")
+            Thread.sleep(1_500)
+            tap(title)
+            Thread.sleep(1_500)
+            tap("Delete")
+            Thread.sleep(700)
+            tap("Delete")
+            Thread.sleep(2_000)
             // Reading to the end waits for the recorder to finish writing the film.
             film.use { FileInputStream(it.fileDescriptor).readBytes() }
         }

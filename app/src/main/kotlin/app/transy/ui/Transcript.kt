@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
@@ -227,7 +228,7 @@ private fun Segment.toText(playFrom: ((Long) -> Unit)?): SegmentText {
         words.forEachIndexed { index, word ->
             if (index > 0 && !word.join) append(' ')
             val start = length
-            withLink(LinkAnnotation.Clickable("$index") { playFrom(word.startMs) }) { append(word.text) }
+            withLink(LinkAnnotation.Clickable("$index", TextLinkStyles()) { playFrom(word.startMs) }) { append(word.text) }
             ranges += TextRange(start, length)
         }
     }
@@ -309,7 +310,7 @@ private fun PlayerDock(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PlayedTime(player, durationMs, Modifier.weight(1f))
+            PlayedTime(player, durationMs, Modifier.weight(1f).padding(end = 12.dp))
             val label = stringResource(if (player.playing) R.string.pause else R.string.play)
             FilledIconButton(toggle, Modifier.size(56.dp).semantics { contentDescription = label }) {
                 PlayPauseIcon(player.playing, Modifier.size(28.dp))
