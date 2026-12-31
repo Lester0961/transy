@@ -35,7 +35,7 @@ class AsrModel private constructor(private var handle: Long) : AutoCloseable {
         private var session: Long,
         private val free: (Long) -> Unit,
     ) : AutoCloseable {
-        internal fun <T> use(block: (Long) -> T): T = synchronized(lock) {
+        internal fun <T> withHandle(block: (Long) -> T): T = synchronized(lock) {
             check(session != 0L) { "Session is closed" }
             block(session)
         }
@@ -50,20 +50,20 @@ class AsrModel private constructor(private var handle: Long) : AutoCloseable {
 
     inner class LiveSession internal constructor(handle: Long) : Session(handle, Native::sessionFree) {
         fun push(pcm: FloatArray, count: Int = pcm.size): List<AsrEvent> =
-            use { AsrJson.events(Native.sessionPush(it, pcm, count).decodeToString()) }
+            withHandle { AsrJson.events(Native.sessionPush(it, pcm, count).decodeToString()) }
 
-        fun finish(): List<AsrEvent> = use { AsrJson.events(Native.sessionFinish(it).decodeToString()) }
+        fun finish(): List<AsrEvent> = withHandle { AsrJson.events(Native.sessionFinish(it).decodeToString()) }
     }
 
     inner class FileSession internal constructor(handle: Long) : Session(handle, Native::fileFree) {
-        val progress: Float get() = use { Native.fileProgress(it) }
+        val progress: Float get() = withHandle { Native.fileProgress(it) }
 
-        fun push(pcm: FloatArray, count: Int = pcm.size) = use { Native.filePush(it, pcm, count) }
+        fun push(pcm: FloatArray, count: Int = pcm.size) = withHandle { Native.filePush(it, pcm, count) }
 
-        fun finish() = use { Native.fileFinish(it) }
+        fun finish() = withHandle { Native.fileFinish(it) }
 
         /** The next finished piece, or null when more audio is needed or everything has been returned. */
-        fun next(): List<Word>? = use { Native.fileNext(it)?.let { json -> AsrJson.words(json.decodeToString()) } }
+        fun next(): List<Word>? = withHandle { Native.fileNext(it)?.let { json -> AsrJson.words(json.decodeToString()) } }
     }
 
     companion object {
