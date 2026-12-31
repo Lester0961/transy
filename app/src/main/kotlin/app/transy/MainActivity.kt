@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import app.transy.data.RecordingState
 import app.transy.models.ModelState
@@ -37,7 +38,6 @@ import app.transy.ui.SettingsScreen
 import app.transy.ui.TranscriptScreen
 import app.transy.ui.TransyTheme
 import java.io.File
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
@@ -113,8 +113,9 @@ private fun packs(app: TransyApp, ids: List<String>): List<PackUi> {
     val states by remember(ids) {
         combine(ids.map(app.models::state)) { it.toList() }
     }.collectAsState(List(ids.size) { ModelState.Missing })
+    val locale = LocalConfiguration.current.locales[0]
     return ids.mapIndexed { index, id ->
-        PackUi(id, app.models.catalog.pack(id).displayName(Locale.getDefault()), app.models.size(id), states[index])
+        PackUi(id, app.models.catalog.pack(id).displayName(locale), app.models.size(id), states[index])
     }
 }
 

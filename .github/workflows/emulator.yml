@@ -47,5 +47,7 @@ jobs:
         if: failure()
         with:
           name: test-reports
-          path: asr/build/reports/androidTests/
+          path: |
+            asr/build/reports/androidTests/
+            app/build/reports/androidTests/
           retention-days: 7

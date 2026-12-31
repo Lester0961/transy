@@ -25,3 +25,4 @@ node_modules/
 screenshots/
 *.tpar
 asr/src/androidTest/assets/
+app/src/androidTest/assets/

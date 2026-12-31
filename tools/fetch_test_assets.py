@@ -3,6 +3,7 @@
 
 import gzip
 import hashlib
+import shutil
 import struct
 import tarfile
 import urllib.request
@@ -84,3 +85,4 @@ if __name__ == "__main__":
     fetch_models()
     for code in ("en_us", "ko_kr"):
         fetch_clips(code, 2)
+    shutil.copytree(ASSETS / "clips", ASSETS.parents[3] / "app/src/androidTest/assets/clips", dirs_exist_ok=True)

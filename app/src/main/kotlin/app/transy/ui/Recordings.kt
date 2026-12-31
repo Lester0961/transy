@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -42,7 +43,9 @@ import app.transy.data.Recording
 import app.transy.record.LiveState
 import java.util.Locale
 
-fun languageName(code: String): String = Locale.forLanguageTag(code).getDisplayLanguage(Locale.getDefault())
+@Composable
+fun languageName(code: String): String =
+    Locale.forLanguageTag(code).getDisplayLanguage(LocalConfiguration.current.locales[0])
 
 @Composable
 fun HomeScreen(

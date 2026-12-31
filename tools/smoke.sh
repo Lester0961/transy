@@ -1,22 +1,13 @@
 #!/usr/bin/env bash
-# Installs the debug app on the running emulator, checks that the home screen shows, and saves screenshots.
+# Runs the device tests on the running emulator and collects the screenshots they take.
 set -euo pipefail
 mkdir -p screenshots
-adb logcat -G 4M
-gradle :asr:connectedDebugAndroidTest :app:installDebug
-# Show what ran, and fail if the device tests silently did not.
+adb logcat -G 16M
+trap 'adb logcat -d > screenshots/logcat.txt' EXIT
+gradle :asr:connectedDebugAndroidTest :app:connectedDebugAndroidTest
 adb logcat -d -s System.out | grep "ASR " | tee screenshots/asr.txt
-ran=$(cat asr/build/outputs/androidTest-results/connected/debug/*.xml | grep -o '<testcase ' | wc -l)
-echo "device tests run: $ran"
-test "$ran" -ge 6
-for mode in light dark; do
-  adb shell cmd uimode night "$([ "$mode" = dark ] && echo yes || echo no)"
-  adb shell am force-stop app.transy
-  adb logcat -c
-  adb shell am start -W -n app.transy/.MainActivity
-  sleep 5
-  adb exec-out screencap -p > "screenshots/home-$mode.png"
-  adb shell uiautomator dump /sdcard/ui.xml
-  adb shell cat /sdcard/ui.xml | grep -q "No recordings yet"
-  if adb logcat -d -b crash | grep -q app.transy; then adb logcat -d -b crash; exit 1; fi
-done
+find app/build/outputs -name '*.png' -path '*additional_output*' -exec cp {} screenshots/ \;
+# Fail if the device tests silently did not run.
+ran=$(cat asr/build/outputs/androidTest-results/connected/debug/*.xml app/build/outputs/androidTest-results/connected/debug/*.xml | grep -o '<testcase ' | wc -l)
+echo "device tests run: $ran, screenshots: $(ls screenshots/*.png | wc -l)"
+test "$ran" -ge 11
