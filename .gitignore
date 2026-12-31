@@ -1,0 +1,27 @@
+build/
+.gradle/
+.kotlin/
+.cxx/
+local.properties
+target/
+node_modules/
+.wrangler/
+.dev.vars
+.env*
+*.jks
+*.keystore
+*.pcm
+*.wav
+*.m4a
+*.mp3
+*.tzf
+*.tzf.gz
+*.bin.gz
+*.onnx
+*.onnx.gz
+*.tpar.gz
+*.litertlm
+*.apk
+screenshots/
+# Public FLEURS test clips (CC BY 4.0) are the only audio allowed in the repository.
+!asr/src/androidTest/assets/*.wav

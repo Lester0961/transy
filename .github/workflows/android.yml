@@ -1,0 +1,5 @@
+name: android
+
+on:
+  push:
+    paths: ['app/**', 'asr/**', 'core/**', '*.gradle.kts
