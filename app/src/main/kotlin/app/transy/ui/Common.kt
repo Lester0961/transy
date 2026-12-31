@@ -1,65 +1,93 @@
 package app.transy.ui
 
-import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import app.transy.R
-
-@Composable
-fun TransyTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
-    val context = LocalContext.current
-    val colors = when {
-        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        dark -> darkColorScheme(primary = Color(0xFF80D5C9))
-        else -> lightColorScheme(primary = Color(0xFF00695F))
-    }
-    MaterialTheme(colors, content = content)
-}
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 
 @Composable
 fun IconAction(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Unit) {
     IconButton(onClick) { Icon(painterResource(icon), stringResource(label)) }
 }
 
+/**
+ * The frame of every screen. [content] fills the whole page and scrolls beneath the glass, so it must apply the
+ * given padding inside its scrolling area.
+ *
+ * @param scrolled whether content is beneath the top bar, which then turns to glass.
+ * @param dock the controls on the floating glass panel at the bottom.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Page(
     title: String,
     onBack: (() -> Unit)? = null,
+    scrolled: () -> Boolean = { false },
     actions: @Composable () -> Unit = {},
-    bottomBar: @Composable () -> Unit = {},
+    dock: (@Composable () -> Unit)? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(title, maxLines = 1) },
-                navigationIcon = { if (onBack != null) IconAction(R.drawable.ic_back, R.string.back, onBack) },
-                actions = { actions() },
-            )
-        },
-        bottomBar = bottomBar,
-        content = content,
-    )
+    val source = rememberHazeState()
+    val beneath by remember(scrolled) { derivedStateOf(scrolled) }
+    val frost by animateFloatAsState(if (beneath) 1f else 0f, tween(200), label = "top bar glass")
+    CompositionLocalProvider(LocalGlassSource provides source) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                Box {
+                    if (beneath || frost > 0f) {
+                        Box(Modifier.matchParentSize().graphicsLayer { alpha = frost }.glass(RectangleShape))
+                    }
+                    TopAppBar(
+                        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        navigationIcon = { if (onBack != null) IconAction(R.drawable.ic_back, R.string.back, onBack) },
+                        actions = { actions() },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent,
+                        ),
+                    )
+                }
+            },
+            bottomBar = {
+                if (dock != null) {
+                    Box(Modifier.navigationBarsPadding().padding(12.dp)) {
+                        GlassSurface(Modifier.fillMaxWidth(), content = dock)
+                    }
+                }
+            },
+        ) { padding ->
+            Box(Modifier.fillMaxSize().hazeSource(source).pageLight()) { content(padding) }
+        }
+    }
 }
 
 /** 75_000 -> "1:15", with hours only when needed. */

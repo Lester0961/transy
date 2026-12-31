@@ -3,6 +3,7 @@ package app.transy
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.transy.core.PEAK_COUNT
 import app.transy.core.Segment
 import app.transy.core.Word
 import app.transy.data.Library
@@ -46,14 +47,25 @@ class LibraryTest {
     }
 
     @Test
+    fun aDamagedWaveformIsIgnored() = runBlocking {
+        val id = library.create("en").id
+        library.savePeaks(id, ByteArray(PEAK_COUNT))
+        assertEquals(PEAK_COUNT, library.peaks(id)!!.size)
+        library.savePeaks(id, ByteArray(3))
+        assertNull(library.peaks(id))
+    }
+
+    @Test
     fun deletingARecordingRemovesItsFilesAndTranscript() = runBlocking {
         val recording = library.create("en")
         val pcm = File(recording.audioPath).apply { writeBytes(ByteArray(10)) }
+        library.savePeaks(recording.id, ByteArray(PEAK_COUNT))
         library.replaceTranscript(recording.id, listOf(segment("gone")))
 
         library.delete(recording.id)
 
         assertFalse(pcm.exists())
+        assertNull(library.peaks(recording.id))
         assertNull(library.find(recording.id))
         assertEquals(emptyList<Segment>(), library.segments(recording.id).first())
     }

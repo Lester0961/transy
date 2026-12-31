@@ -101,12 +101,12 @@ suspend fun capture(
     source: AudioSource,
     writer: PcmWriter,
     paused: () -> Boolean = { false },
-    onWritten: (samples: Long) -> Unit = {},
+    onWritten: (frame: ShortArray, samples: Long) -> Unit = { _, _ -> },
 ): CaptureEnd {
     var end = CaptureEnd.SOURCE_ENDED
     source.frames().takeWhile { end == CaptureEnd.SOURCE_ENDED }.collect { frame ->
         if (paused()) return@collect
-        if (writer.write(frame)) onWritten(writer.samples) else end = CaptureEnd.STORAGE_FULL
+        if (writer.write(frame)) onWritten(frame, writer.samples) else end = CaptureEnd.STORAGE_FULL
     }
     return end
 }

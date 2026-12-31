@@ -11,6 +11,8 @@ import app.transy.core.PcmWriter
 import app.transy.core.SAMPLE_RATE
 import app.transy.core.Word
 import app.transy.core.capture
+import app.transy.core.level
+import app.transy.core.peaks
 import app.transy.core.segmentsOf
 import app.transy.data.Library
 import app.transy.data.Recording
@@ -38,6 +40,8 @@ data class LiveState(
     val recordingId: Long,
     val elapsedMs: Long = 0,
     val paused: Boolean = false,
+    /** Stop was pressed; the last audio is still being transcribed. */
+    val stopping: Boolean = false,
     val committed: List<Word> = emptyList(),
     val partial: List<Word> = emptyList(),
     val storageFull: Boolean = false,
@@ -54,6 +58,11 @@ class Recorder(private val library: Library, private val models: ModelStore) {
     private val _live = MutableStateFlow<LiveState?>(null)
     val live: StateFlow<LiveState?> = _live
 
+    private val _levels = MutableStateFlow(emptyList<Float>())
+
+    /** Loudness of the latest [LEVELS] tenths of a second, oldest first. */
+    val levels: StateFlow<List<Float>> = _levels
+
     private val _progress = MutableStateFlow(emptyMap<Long, Float>())
 
     /** Final-pass progress from 0 to 1 for each recording being finalized. */
@@ -63,6 +72,7 @@ class Recorder(private val library: Library, private val models: ModelStore) {
     private val finalizing = Mutex()
 
     fun stop() {
+        _live.update { it?.copy(stopping = true) }
         capturing?.cancel()
     }
 
@@ -72,13 +82,15 @@ class Recorder(private val library: Library, private val models: ModelStore) {
 
     /** Returns when [stop] is called, the source ends, or storage fills. */
     suspend fun record(recording: Recording, source: AudioSource) = coroutineScope {
+        _levels.value = emptyList()
         _live.value = LiveState(recording.id)
         val pcm = File(recording.audioPath)
         val writer = PcmWriter(pcm)
         var done = false
         val job = launch(Dispatchers.IO) {
             try {
-                val end = capture(source, writer, paused = { _live.value?.paused == true }) { samples ->
+                val end = capture(source, writer, paused = { _live.value?.paused == true }) { frame, samples ->
+                    _levels.update { (it + level(frame)).takeLast(LEVELS) }
                     _live.update { it?.copy(elapsedMs = samples * 1000 / SAMPLE_RATE) }
                 }
                 if (end == CaptureEnd.STORAGE_FULL) _live.update { it?.copy(storageFull = true) }
@@ -101,6 +113,7 @@ class Recorder(private val library: Library, private val models: ModelStore) {
             }
         }
         job.join()
+        _live.update { it?.copy(stopping = true) }
         done = true
         transcribing.join()
         writer.close()
@@ -158,6 +171,8 @@ class Recorder(private val library: Library, private val models: ModelStore) {
                 withContext(Dispatchers.IO) { Aac.encode(pcm, compressed) }
             }
             library.setAudio(id, compressed.absolutePath)
+            // Playback works without the waveform, so failing to save it must not fail the recording.
+            if (pcm.isFile) withContext(Dispatchers.IO) { runCatching { library.savePeaks(id, peaks(pcm)) } }
             pcm.delete()
             library.setState(id, RecordingState.READY)
         } catch (e: CancellationException) {
@@ -205,7 +220,8 @@ class Recorder(private val library: Library, private val models: ModelStore) {
         }
     }
 
-    private companion object {
-        const val TAG = "Recorder"
+    companion object {
+        const val LEVELS = 48
+        private const val TAG = "Recorder"
     }
 }

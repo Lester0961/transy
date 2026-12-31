@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -70,7 +69,7 @@ fun TranscriptScreen(
             IconAction(R.drawable.ic_edit, R.string.rename) { newTitle = recording.title }
             IconAction(R.drawable.ic_delete, R.string.delete) { confirmDelete = true }
         },
-        bottomBar = { if (playable) PlayerBar(recording.durationMs, player, actions) },
+        dock = if (playable) ({ PlayerBar(recording.durationMs, player, actions) }) else null,
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             when (recording.state) {
@@ -157,7 +156,7 @@ private fun SegmentRow(segment: Segment, positionMs: Long, playable: Boolean, pl
 
 @Composable
 private fun PlayerBar(durationMs: Long, player: PlayerUi, actions: PlayerActions) {
-    Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Slider(
             value = player.positionMs.toFloat().coerceAtMost(durationMs.toFloat()),
             onValueChange = { actions.seekTo(it.toLong()) },

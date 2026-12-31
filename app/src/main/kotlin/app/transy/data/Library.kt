@@ -12,6 +12,7 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import app.transy.core.PEAK_COUNT
 import app.transy.core.Segment
 import app.transy.core.Word
 import java.io.File
@@ -136,9 +137,15 @@ class Library(private val dao: LibraryDao, private val directory: File) {
     suspend fun replaceTranscript(id: Long, segments: List<Segment>) = dao.replaceSegments(
         id, segments.map { SegmentRow(0, id, it.startMs, it.endMs, it.text, it.words.toJson(), it.edited) })
 
+    fun savePeaks(id: Long, peaks: ByteArray) = File(directory, "$id.peaks").writeBytes(peaks)
+
+    /** The waveform, or null for a recording that has none or whose file is damaged. */
+    fun peaks(id: Long): ByteArray? =
+        File(directory, "$id.peaks").takeIf { it.length() == PEAK_COUNT.toLong() }?.readBytes()
+
     suspend fun delete(id: Long) {
         dao.deleteRecording(id)
-        for (extension in listOf("pcm", "m4a")) File(directory, "$id.$extension").delete()
+        for (extension in listOf("pcm", "m4a", "peaks")) File(directory, "$id.$extension").delete()
     }
 
     companion object {

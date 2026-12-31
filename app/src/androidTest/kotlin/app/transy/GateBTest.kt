@@ -93,6 +93,7 @@ class GateBTest {
             }
             assertEquals("ko", recording.language)
             assertTrue(recording.audioPath.endsWith(".m4a"))
+            assertTrue(app.library.peaks(recording.id)!!.any { it != 0.toByte() })
             assertFalse(File(recording.audioPath.removeSuffix(".m4a") + ".pcm").exists())
             val text = runBlocking { app.library.segments(recording.id).first { it.isNotEmpty() } }.joinToString { it.text }
             assertTrue(text, "재입국" in text && "문화" in text)

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -62,9 +61,9 @@ fun HomeScreen(
     Page(
         title = stringResource(R.string.app_name),
         actions = { IconAction(R.drawable.ic_settings, R.string.settings, onSettings) },
-        bottomBar = {
+        dock = {
             FlowRow(
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+                Modifier.fillMaxWidth().padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
@@ -114,9 +113,9 @@ fun RecordingScreen(state: LiveState, onPause: () -> Unit, onStop: () -> Unit) {
     val status = stringResource(if (state.paused) R.string.paused else R.string.recording)
     Page(
         title = status,
-        bottomBar = {
+        dock = {
             Row(
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+                Modifier.fillMaxWidth().padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
             ) {
                 TextButton(onPause) { Text(stringResource(if (state.paused) R.string.resume else R.string.pause)) }

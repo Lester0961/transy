@@ -2,5 +2,6 @@
     <style name="Theme.Transy" parent="android:Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/page</item>
     </style>
 </resources>
