@@ -8,7 +8,7 @@ collect() {
   find app/build/outputs -name '*.png' -path '*additional_output*' -exec cp {} screenshots/ \;
   if adb pull /sdcard/Movies/tour.mp4 screenshots/tour.mp4; then
     ffmpeg -v error -i screenshots/tour.mp4 -vf "fps=2,scale=240:-1,tile=10x12" -frames:v 1 -y screenshots/tour-sheet.png
-    ffmpeg -v error -sseof -16 -i screenshots/tour.mp4 -vf "fps=8,scale=180:-1,tile=16x8" -frames:v 1 -y screenshots/tour-end.png
+    ffmpeg -v error -ss 33 -t 8 -i screenshots/tour.mp4 -vf "fps=15,scale=180:-1,tile=15x8" -frames:v 1 -y screenshots/tour-end.png
   fi
 }
 trap collect EXIT
