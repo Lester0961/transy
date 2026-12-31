@@ -97,4 +97,52 @@ class Downloader(private val directory: File, private val freeSpace: () -> Long 
             ready = File(directory, "${target.name}.tmp")
             GZIPInputStream(part.inputStream()).use { input -> ready.outputStream().use(input::copyTo) }
         }
-        Files.move(ready.toPath(), target.toPath(), StandardCopyOption.ATOMIC
+        Files.move(ready.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        part.delete()
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private companion object {
+        const val MARGIN = 20L * 1024 * 1024
+    }
+}
+
+/** Counts who is using each model package, so one in use is never removed. */
+class Leases {
+    private val counts = HashMap<String, Int>()
+
+    @Synchronized
+    fun acquire(id: String): AutoCloseable {
+        counts[id] = (counts[id] ?: 0) + 1
+        var open = true
+        return AutoCloseable {
+            synchronized(this) {
+                if (open) {
+                    open = false
+                    val left = counts.getValue(id) - 1
+                    if (left == 0) counts.remove(id) else counts[id] = left
+                }
+            }
+        }
+    }
+
+    /** Runs [remove] only when nobody holds [id]; returns whether it ran. */
+    @Synchronized
+    fun removeIfUnused(id: String, remove: () -> Unit): Boolean {
+        if (id in counts) return false
+        remove()
+        return true
+    }
+}
