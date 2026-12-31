@@ -2,7 +2,6 @@ package app.transy
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
@@ -21,7 +20,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -29,10 +27,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import app.transy.core.toHeights
+import app.transy.data.Recording
 import app.transy.data.RecordingState
+import app.transy.data.RecordingSummary
 import app.transy.models.ModelState
 import app.transy.record.LiveState
 import app.transy.record.RecordingService
@@ -40,15 +42,15 @@ import app.transy.ui.HomeScreen
 import app.transy.ui.LanguagesScreen
 import app.transy.ui.LocalScreenChange
 import app.transy.ui.OnboardingScreen
-import app.transy.ui.Page
 import app.transy.ui.PackUi
-import app.transy.ui.PlayerActions
-import app.transy.ui.PlayerUi
+import app.transy.ui.Page
 import app.transy.ui.RecordingScreen
 import app.transy.ui.ScreenChange
 import app.transy.ui.SettingsScreen
+import app.transy.ui.StorageUi
 import app.transy.ui.TranscriptScreen
 import app.transy.ui.TransyTheme
+import app.transy.ui.languageName
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -60,7 +62,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { TransyTheme { Transy(application as TransyApp) } }
+        val app = application as TransyApp
+        setContent { TransyTheme(app.glass) { Transy(app) } }
     }
 }
 
@@ -85,6 +88,9 @@ private fun Transy(app: TransyApp) {
     val live by app.recorder.live.collectAsState()
     val lastLive = remember { LastLive() }
     live?.let { lastLive.state = it }
+    // Kept here so both ends of the title's journey have it from their first frame.
+    val recordings by app.library.summaries.collectAsState(null)
+    val saved = rememberSaveableStateHolder()
 
     val target = when {
         !onboarded -> ONBOARDING
@@ -103,7 +109,10 @@ private fun Transy(app: TransyApp) {
             label = "screen",
         ) { screen ->
             CompositionLocalProvider(LocalScreenChange provides ScreenChange(this@SharedTransitionLayout, this)) {
-                Screen(app, screen, current = screen == target, lastLive, { route = it }) { onboarded = true }
+                // Remembers where each list was when it is opened again.
+                saved.SaveableStateProvider(screen) {
+                    Screen(app, screen, current = screen == target, lastLive, recordings, { route = it }) { onboarded = true }
+                }
             }
         }
     }
@@ -115,6 +124,7 @@ private fun Screen(
     screen: String,
     current: Boolean,
     lastLive: LastLive,
+    recordings: List<RecordingSummary>?,
     go: (String) -> Unit,
     onOnboarded: () -> Unit,
 ) {
@@ -139,9 +149,13 @@ private fun Screen(
         }
         screen == SETTINGS -> {
             BackHandler(current) { go(HOME) }
-            var bytes by remember { mutableStateOf(0L) }
-            LaunchedEffect(Unit) { bytes = withContext(Dispatchers.IO) { sizeOf(app.filesDir) } }
-            SettingsScreen(bytes, { go(LANGUAGES) }) { go(HOME) }
+            var storage by remember { mutableStateOf<StorageUi?>(null) }
+            LaunchedEffect(Unit) {
+                storage = withContext(Dispatchers.IO) {
+                    StorageUi(sizeOf(File(app.filesDir, "recordings")), sizeOf(app.models.directory))
+                }
+            }
+            SettingsScreen(storage, app.glass, { app.glass = it }, { go(LANGUAGES) }) { go(HOME) }
         }
         screen == LANGUAGES -> {
             BackHandler(current) { go(SETTINGS) }
@@ -155,9 +169,10 @@ private fun Screen(
         }
         screen.startsWith(TRANSCRIPT) -> {
             BackHandler(current) { go(HOME) }
-            Transcript(app, screen.removePrefix(TRANSCRIPT).toLong()) { go(HOME) }
+            val id = screen.removePrefix(TRANSCRIPT).toLong()
+            Transcript(app, id, recordings?.firstOrNull { it.recording.id == id }?.recording) { go(HOME) }
         }
-        else -> Home(app, onOpen = { go(TRANSCRIPT + it) }, onSettings = { go(SETTINGS) })
+        else -> Home(app, recordings, go)
     }
 }
 
@@ -165,23 +180,20 @@ private fun Screen(
 private fun packs(app: TransyApp, ids: List<String>): List<PackUi> {
     val states by remember(ids) {
         combine(ids.map(app.models::state)) { it.toList() }
-    }.collectAsState(List(ids.size) { ModelState.Missing })
+    }.collectAsState(ids.map { if (app.models.isReady(it)) ModelState.Ready else ModelState.Missing })
     val locale = LocalConfiguration.current.locales[0]
     return ids.mapIndexed { index, id ->
-        PackUi(id, app.models.catalog.pack(id).displayName(locale), app.models.size(id), states[index])
+        val names = app.models.catalog.pack(id).languages.map { languageName(it, locale) }
+        PackUi(id, names.first(), names.drop(1).joinToString(), app.models.size(id), states[index])
     }
 }
 
 @Composable
-private fun Home(app: TransyApp, onOpen: (Long) -> Unit, onSettings: () -> Unit) {
+private fun Home(app: TransyApp, recordings: List<RecordingSummary>?, go: (String) -> Unit) {
     val context = LocalContext.current
-    val recordings by app.library.recordings.collectAsState(emptyList())
-    var language by remember { mutableStateOf(app.settings.getString("language", "en")!!) }
-    val catalog = app.models.catalog
-    val languages = remember {
-        catalog.packs.filter { app.models.isReady(it.id) }.flatMap { it.languages }.distinct()
-            .filter { catalog.packFor(it)?.let { pack -> app.models.isReady(pack.id) } == true }
-    }
+    var chosen by remember { mutableStateOf(app.settings.getString("language", "en")!!) }
+    val languages by app.models.languages.collectAsState(remember { app.models.readyLanguages() })
+    val language = if (chosen in languages) chosen else languages.firstOrNull() ?: chosen
 
     val permissions = buildList {
         add(Manifest.permission.RECORD_AUDIO)
@@ -199,90 +211,42 @@ private fun Home(app: TransyApp, onOpen: (Long) -> Unit, onSettings: () -> Unit)
     HomeScreen(
         recordings, language, languages,
         onLanguage = {
-            language = it
+            chosen = it
             app.settings.edit().putString("language", it).apply()
         },
+        onAddLanguage = { go(LANGUAGES) },
         onRecord = { request.launch(permissions.toTypedArray()) },
-        onOpen = onOpen,
-        onSettings = onSettings,
+        onOpen = { go(TRANSCRIPT + it) },
+        onSettings = { go(SETTINGS) },
     )
 }
 
 @Composable
-private fun Transcript(app: TransyApp, id: Long, onClose: () -> Unit) {
-    val recording by remember(id) { app.library.recording(id) }.collectAsState(null)
+private fun Transcript(app: TransyApp, id: Long, known: Recording?, onClose: () -> Unit) {
+    val recording by remember(id) { app.library.recording(id) }.collectAsState(known)
     val segments by remember(id) { app.library.segments(id) }.collectAsState(emptyList())
     val progress by app.recorder.progress.collectAsState()
     val scope = rememberCoroutineScope()
     val shown = recording ?: run {
-        Page("", onClose) {}
+        Page("", onBack = onClose) {}
         return
     }
-
-    var player by remember(id) { mutableStateOf<MediaPlayer?>(null) }
-    var ui by remember(id) { mutableStateOf(PlayerUi()) }
-    DisposableEffect(shown.audioPath, shown.state) {
-        if (shown.state == RecordingState.READY) {
-            player = MediaPlayer().apply {
-                setDataSource(shown.audioPath)
-                prepare()
-                setOnCompletionListener { ui = ui.copy(playing = false, positionMs = 0) }
-            }
-        }
-        onDispose {
-            player?.release()
-            player = null
-        }
+    val (player, actions) = rememberPlayback(id, shown.audioPath.takeIf { shown.state == RecordingState.READY })
+    var peaks by remember(id) { mutableStateOf<List<Float>?>(null) }
+    // They are saved just before the first progress is reported.
+    LaunchedEffect(id, shown.state, progress[id] != null) {
+        peaks = withContext(Dispatchers.IO) { app.library.peaks(id)?.toHeights() }
     }
-    LaunchedEffect(ui.playing) {
-        while (ui.playing) {
-            player?.let { ui = ui.copy(positionMs = it.currentPosition.toLong()) }
-            delay(100)
-        }
-    }
-
-    fun play() = player?.let {
-        it.playbackParams = it.playbackParams.setSpeed(ui.speed)
-        it.start()
-        ui = ui.copy(playing = true)
-    }
-
-    fun seek(ms: Long) = player?.let {
-        it.seekTo(ms, MediaPlayer.SEEK_CLOSEST)
-        ui = ui.copy(positionMs = ms)
-    }
-
-    val actions = PlayerActions(
-        toggle = {
-            if (ui.playing) {
-                player?.pause()
-                ui = ui.copy(playing = false)
-            } else {
-                play()
-            }
-        },
-        playFrom = {
-            seek(it)
-            play()
-        },
-        seekTo = { seek(it) },
-        cycleSpeed = {
-            val speed = when (ui.speed) {
-                1f -> 1.5f
-                1.5f -> 2f
-                2f -> 0.75f
-                else -> 1f
-            }
-            ui = ui.copy(speed = speed)
-            if (ui.playing) play()
-        },
-    )
 
     TranscriptScreen(
-        shown, segments, progress[id], ui, actions,
+        shown, segments, peaks, progress[id], player, actions,
         onRename = { scope.launch { app.library.rename(id, it) } },
         onDelete = {
-            app.scope.launch { app.library.delete(id) }
+            app.scope.launch {
+                // Let the list arrive first, so the row is seen leaving it.
+                delay(400)
+                app.library.delete(id)
+            }
             onClose()
         },
         onRetry = { app.scope.launch { app.recorder.finalize(id) } },

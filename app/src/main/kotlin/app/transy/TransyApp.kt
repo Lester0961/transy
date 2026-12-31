@@ -2,6 +2,7 @@ package app.transy
 
 import android.app.Application
 import android.content.Context
+import androidx.compose.runtime.mutableStateOf
 import app.transy.core.AudioSource
 import app.transy.data.Library
 import app.transy.models.ModelStore
@@ -18,6 +19,14 @@ class TransyApp : Application() {
     val models by lazy { ModelStore(this) }
     val recorder by lazy { Recorder(library, models) }
     val settings by lazy { getSharedPreferences("settings", Context.MODE_PRIVATE) }
+
+    private val glassState by lazy { mutableStateOf(settings.getBoolean("glass", true)) }
+    var glass: Boolean
+        get() = glassState.value
+        set(value) {
+            glassState.value = value
+            settings.edit().putBoolean("glass", value).apply()
+        }
 
     /** Replaced by device tests with a recorded clip. */
     var audioSource: () -> AudioSource = { MicSource() }
