@@ -23,5 +23,5 @@ node_modules/
 *.litertlm
 *.apk
 screenshots/
-# Public FLEURS test clips (CC BY 4.0) are the only audio allowed in the repository.
-!asr/src/androidTest/assets/*.wav
+*.tpar
+asr/src/androidTest/assets/

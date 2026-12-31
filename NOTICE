@@ -2,3 +2,8 @@ Transy
 Copyright 2026 the Transy contributors
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes TinyASR (https://github.com/dkaraush/tinyasr), licensed under the Apache License 2.0.
+
+Tests download audio from the FLEURS dataset (https://huggingface.co/datasets/google/fleurs),
+(c) Google, licensed CC BY 4.0. The audio is not included in this repository or in the app.

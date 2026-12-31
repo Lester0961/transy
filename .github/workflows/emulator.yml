@@ -2,7 +2,7 @@ name: emulator
 
 on:
   push:
-    paths: ['app/**', 'asr/**', 'core/**', '*.gradle.kts', 'gradle.properties', 'tools/smoke.sh', '.github/workflows/emulator.yml']
+    paths: ['app/**', 'asr/**', 'core/**', '*.gradle.kts', 'gradle.properties', 'tools/**', '.github/workflows/emulator.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: 9.9.4
+      - run: python3 tools/fetch_test_assets.py
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -42,3 +43,9 @@ jobs:
           name: screenshots
           path: screenshots/
           retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: test-reports
+          path: asr/build/reports/androidTests/
+          retention-days: 7

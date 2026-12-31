@@ -2,7 +2,7 @@
 # Installs the debug app on the running emulator, checks that the home screen shows, and saves screenshots.
 set -euo pipefail
 mkdir -p screenshots
-gradle :app:installDebug
+gradle :asr:connectedDebugAndroidTest :app:installDebug
 for mode in light dark; do
   adb shell cmd uimode night "$([ "$mode" = dark ] && echo yes || echo no)"
   adb shell am force-stop app.transy
