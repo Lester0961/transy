@@ -1,4 +1,45 @@
 <resources>
     <string name="app_name" translatable="false">Transy</string>
     <string name="home_empty">No recordings yet</string>
+    <string name="record">Record</string>
+    <string name="recording">Recording</string>
+    <string name="paused">Paused</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="stop">Stop</string>
+    <string name="listening">Listening…</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="languages">Languages</string>
+    <string name="choose_languages">Which languages will you record?</string>
+    <string name="choose_languages_hint">Each one is a small download. Transcription then works without internet.</string>
+    <string name="more_languages">More languages can be added in Settings.</string>
+    <string name="download">Download</string>
+    <string name="remove">Remove</string>
+    <string name="retry">Retry</string>
+    <string name="get_started">Get started</string>
+    <string name="downloading">Downloading %1$d%%</string>
+    <string name="verifying">Checking the download…</string>
+    <string name="ready">Ready</string>
+    <string name="download_failed_network">Download failed. Check your connection.</string>
+    <string name="download_failed_corrupt">The download was damaged. Try again.</string>
+    <string name="download_failed_space">Not enough free space.</string>
+    <string name="in_use">This language is in use right now.</string>
+    <string name="record_in">Record in %1$s</string>
+    <string name="finalizing">Improving the transcript… %1$d%%</string>
+    <string name="failed">This recording could not be processed. The audio is kept.</string>
+    <string name="no_speech">No speech was recognized.</string>
+    <string name="play">Play</string>
+    <string name="back_10">Back 10 seconds</string>
+    <string name="forward_10">Forward 10 seconds</string>
+    <string name="speed">Speed</string>
+    <string name="delete">Delete</string>
+    <string name="delete_question">Delete this recording and its transcript?</string>
+    <string name="cancel">Cancel</string>
+    <string name="rename">Rename</string>
+    <string name="save">Save</string>
+    <string name="storage_used">Storage used</string>
+    <string name="mic_needed">Transy needs the microphone to record.</string>
+    <string name="storage_full">Storage is full. The recording was saved.</string>
+    <string name="capture_failed">The microphone stopped. What was recorded is saved.</string>
 </resources>
