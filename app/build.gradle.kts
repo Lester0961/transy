@@ -5,7 +5,9 @@ plugins {
 
 android {
     namespace = "app.transy"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig {
         applicationId = "app.transy"
         minSdk = 29
