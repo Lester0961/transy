@@ -29,9 +29,6 @@
     <string name="failed">이 녹음을 처리하지 못했습니다. 오디오는 보관됩니다.</string>
     <string name="no_speech">인식된 음성이 없습니다.</string>
     <string name="play">재생</string>
-    <string name="back_10">10초 뒤로</string>
-    <string name="forward_10">10초 앞으로</string>
-    <string name="speed">속도</string>
     <string name="delete">삭제</string>
     <string name="delete_question">이 녹음과 받아쓰기를 삭제할까요?</string>
     <string name="cancel">취소</string>
@@ -44,4 +41,18 @@
     <string name="manage_languages">언어 팩 추가 또는 삭제</string>
     <string name="saving">저장 중…</string>
     <string name="jump_to_latest">최신 내용으로 이동</string>
+    <string name="home_empty_hint">녹음을 누르면 말하는 내용이 바로 글로 나타납니다.</string>
+    <string name="add_language">언어 추가</string>
+    <string name="processing">받아쓰기를 다듬는 중…</string>
+    <string name="not_processed">처리되지 않음. 열어서 다시 시도하세요.</string>
+    <string name="position">재생 위치</string>
+    <string name="speed_value">재생 속도 %1$s</string>
+    <string name="follow_playback">재생 위치 따라가기</string>
+    <string name="also_languages">포함: %1$s</string>
+    <string name="transcription">받아쓰기</string>
+    <string name="appearance">화면</string>
+    <string name="glass_effects">유리 효과</string>
+    <string name="glass_hint">버튼 뒤의 내용이 흐릿하게 비칩니다.</string>
+    <string name="glass_unavailable">지금은 꺼져 있습니다. 절전 모드이거나 지원하지 않는 휴대전화입니다.</string>
+    <string name="recordings">녹음</string>
 </resources>

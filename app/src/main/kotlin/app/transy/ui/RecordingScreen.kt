@@ -5,7 +5,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,14 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,9 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -112,7 +106,7 @@ fun RecordingScreen(state: LiveState, levels: () -> List<Float>, onPause: () -> 
         },
         floating = {
             AnimatedVisibility(!follower.following, enter = fadeIn(tween(200)), exit = fadeOut(tween(200))) {
-                JumpToLatest { scope.launch { follower.toEnd() } }
+                GlassChip(R.string.jump_to_latest) { scope.launch { follower.toEnd() } }
             }
         },
         dock = {
@@ -159,20 +153,6 @@ fun RecordingScreen(state: LiveState, levels: () -> List<Float>, onPause: () -> 
                 }
             }
             LiveText(state.committed, state.partial, follower, padding.calculateBottomPadding(), Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun JumpToLatest(onClick: () -> Unit) {
-    GlassSurface(shape = CircleShape) {
-        Row(
-            Modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(start = 14.dp, end = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(painterResource(R.drawable.ic_down), null, Modifier.size(20.dp))
-            Text(stringResource(R.string.jump_to_latest), style = MaterialTheme.typography.labelLarge)
         }
     }
 }

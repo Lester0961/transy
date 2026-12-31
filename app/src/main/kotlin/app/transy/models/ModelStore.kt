@@ -13,18 +13,13 @@ import app.transy.core.Downloader
 import app.transy.core.Leases
 import app.transy.core.ModelFile
 import java.io.File
-import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.json.JSONObject
 
-data class LanguagePack(val id: String, val languages: List<String>, val file: ModelFile) {
-    /** Language names in the phone's own language, e.g. "English, Russian, Ukrainian". */
-    fun displayName(locale: Locale): String =
-        languages.joinToString { code -> Locale.forLanguageTag(code).getDisplayLanguage(locale).ifEmpty { code } }
-}
+data class LanguagePack(val id: String, val languages: List<String>, val file: ModelFile)
 
 class ModelCatalog(json: String) {
     private val root = JSONObject(json)
@@ -43,9 +38,6 @@ class ModelCatalog(json: String) {
     }
 
     fun pack(id: String) = packs.first { it.id == id }
-
-    /** The pack that recognizes [language]; the list is ordered so the preferred one comes first. */
-    fun packFor(language: String) = packs.firstOrNull { language in it.languages }
 
     private fun file(o: JSONObject) =
         ModelFile(o.getString("name"), o.getString("url"), o.getLong("size"), o.getString("sha256"))
@@ -75,6 +67,17 @@ class ModelStore(context: Context) {
     fun size(packId: String) = files(packId).sumOf { it.size }
 
     fun isReady(packId: String) = files(packId).all(downloader::isInstalled)
+
+    /** Several packs can know the same language; one that is already downloaded wins. */
+    fun packFor(language: String): LanguagePack? =
+        catalog.packs.filter { language in it.languages }.let { packs -> packs.firstOrNull { isReady(it.id) } ?: packs.firstOrNull() }
+
+    /** Languages that can be recorded right now. */
+    fun readyLanguages(): List<String> = catalog.packs.filter { isReady(it.id) }.flatMap { it.languages }.distinct()
+
+    val languages: Flow<List<String>> by lazy {
+        combine(catalog.packs.map { state(it.id) }) { readyLanguages() }.distinctUntilChanged()
+    }
 
     fun state(packId: String): Flow<ModelState> =
         combine(work.getWorkInfosForUniqueWorkFlow(workName(packId)), revision) { infos, _ ->

@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.transy.R
 import dev.chrisbanes.haze.hazeSource
@@ -56,6 +57,7 @@ fun IconAction(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Uni
 @Composable
 fun Page(
     title: String,
+    titleModifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     scrolled: () -> Boolean = { false },
     actions: @Composable () -> Unit = {},
@@ -77,7 +79,7 @@ fun Page(
                         Box(Modifier.matchParentSize().graphicsLayer { alpha = frost }.glass(RectangleShape))
                     }
                     TopAppBar(
-                        title = { Text(title, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        title = { Text(title, titleModifier, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         navigationIcon = { if (onBack != null) IconAction(R.drawable.ic_back, R.string.back, onBack) },
                         actions = { actions() },
                         colors = TopAppBarDefaults.topAppBarColors(
@@ -100,6 +102,14 @@ fun Page(
         }
     }
 }
+
+/** This padding with room at the sides, for lists that scroll beneath the bars. */
+fun PaddingValues.around(horizontal: Dp, vertical: Dp = 0.dp) = PaddingValues(
+    start = horizontal,
+    end = horizontal,
+    top = calculateTopPadding() + vertical,
+    bottom = calculateBottomPadding() + vertical,
+)
 
 /** Lets scrolled text fade out at the top edge instead of being cut through. */
 fun Modifier.fadeTop(visible: () -> Boolean): Modifier =

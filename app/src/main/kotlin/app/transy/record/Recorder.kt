@@ -23,6 +23,7 @@ import java.util.concurrent.Executors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -183,6 +184,8 @@ class Recorder(private val library: Library, private val models: ModelStore) {
             library.setState(id, RecordingState.FAILED)
         } finally {
             _progress.update { it - id }
+            // Deleted while being processed: remove whatever was written since.
+            withContext(NonCancellable) { if (library.find(id) == null) library.delete(id) }
         }
     }
 
@@ -212,7 +215,7 @@ class Recorder(private val library: Library, private val models: ModelStore) {
     }
 
     private suspend fun withModel(language: String, block: suspend (AsrModel) -> Unit) {
-        val pack = checkNotNull(models.catalog.packFor(language)) { "No model for $language" }
+        val pack = checkNotNull(models.packFor(language)) { "No model for $language" }
         models.leases.acquire(pack.id).use {
             check(models.isReady(pack.id)) { "The language pack for $language is not downloaded" }
             AsrModel.load(

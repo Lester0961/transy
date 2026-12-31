@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
@@ -109,6 +110,7 @@ class GateBTest {
                 await(recording.title)
                 screenshot("gate-4-home")
                 compose.onNodeWithText(recording.title).performClick()
+                compose.onNodeWithTag("scrubber").assertExists()
                 await("0:00 /")
                 compose.onNodeWithContentDescription("Play").performClick()
                 compose.waitUntil(15_000) {

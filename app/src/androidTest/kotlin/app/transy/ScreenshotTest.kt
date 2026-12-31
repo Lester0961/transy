@@ -15,10 +15,12 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.transy.core.DownloadException
 import app.transy.core.Segment
 import app.transy.core.Word
 import app.transy.data.Recording
 import app.transy.data.RecordingState
+import app.transy.data.RecordingSummary
 import app.transy.models.ModelState
 import app.transy.record.LiveState
 import app.transy.ui.HomeScreen
@@ -29,6 +31,7 @@ import app.transy.ui.PlayerActions
 import app.transy.ui.PlayerUi
 import app.transy.ui.RecordingScreen
 import app.transy.ui.SettingsScreen
+import app.transy.ui.StorageUi
 import app.transy.ui.TranscriptScreen
 import app.transy.ui.TransyTheme
 import org.junit.Rule
@@ -58,19 +61,38 @@ class ScreenshotTest {
         partial = listOf(Word("and then we", 90_000, 90_400)),
     )
     private val levels = List(48) { (0.5f + 0.45f * kotlin.math.sin(it * 0.9f)) * if (it % 13 < 3) 0.05f else 1f }
+    private val long = "Planning the spring conference with everyone from the Seoul and Manila offices"
+    private val meeting = Recording(1, "Team meeting", "en", 0, 724_000, state = RecordingState.READY)
     private val recordings = listOf(
-        Recording(1, "Team meeting", "en", 0, 724_000, state = RecordingState.READY),
-        Recording(2, "한국어 수업", "ko", 0, 2_890_000, state = RecordingState.READY),
+        RecordingSummary(meeting, "We'll move the date to Friday."),
+        RecordingSummary(
+            Recording(2, "한국어 수업", "ko", 0, 2_890_000, state = RecordingState.READY),
+            "오늘은 지난 시간에 배운 표현을 다시 연습하고, 새로운 문장을 함께 읽어 보겠습니다. 책을 펴 주세요.",
+        ),
+        RecordingSummary(Recording(3, long, "en", 0, 4_210_000, state = RecordingState.FINALIZING), "Good morning."),
+        RecordingSummary(Recording(4, "Voice memo", "en", 0, 82_000, state = RecordingState.FAILED), null),
     )
     private val packs = listOf(
-        PackUi("en-ru-uk", "English, Russian, Ukrainian", 36_052_657, ModelState.Ready),
-        PackUi("ko", "Korean", 40_423_368, ModelState.Downloading(0.4f)),
-        PackUi("ja", "Japanese", 41_415_874, ModelState.Missing),
+        PackUi("en-ru-uk", "English", "Russian, Ukrainian", 36_052_657, ModelState.Ready),
+        PackUi("ko", "Korean", "", 40_423_368, ModelState.Downloading(0.4f)),
+        PackUi("ja", "Japanese", "", 41_415_874, ModelState.Missing),
+        PackUi("fr-de", "French", "German", 34_926_280, ModelState.Failed(DownloadException.Reason.NETWORK)),
     )
+    private val peaks = List(160) { (0.5f + 0.45f * kotlin.math.sin(it * 0.7f)) * if (it % 23 < 4) 0.03f else 1f }
+
+    @androidx.compose.runtime.Composable
+    private fun Transcript(recording: Recording, segments: List<Segment>, peaks: List<Float>?, player: PlayerUi) =
+        TranscriptScreen(recording, segments, peaks, 0.6f, player, PlayerActions({}, {}, {}, {}), {}, {}, {}, {})
+
+    @androidx.compose.runtime.Composable
+    private fun Home(recordings: List<RecordingSummary>, languages: List<String>) =
+        HomeScreen(recordings, "en", languages, {}, {}, {}, {}, {})
 
     private val screens: Map<String, @androidx.compose.runtime.Composable () -> Unit> = mapOf(
         "first-launch" to { OnboardingScreen(packs.take(2), {}, {}) },
-        "home" to { HomeScreen(recordings, "en", listOf("en", "ko"), {}, {}, {}, {}) },
+        "home" to { Home(recordings, listOf("en", "ko")) },
+        "home-empty" to { Home(emptyList(), listOf("en")) },
+        "home-no-language" to { Home(emptyList(), emptyList()) },
         "recording" to {
             RecordingScreen(live, { levels }, {}, {})
         },
@@ -79,14 +101,12 @@ class ScreenshotTest {
         "recording-glass-off" to {
             TransyTheme(glass = false) { RecordingScreen(live, { levels }, {}, {}) }
         },
-        "transcript" to {
-            TranscriptScreen(
-                recordings[0], segments, null, PlayerUi(positionMs = 900, playing = true),
-                PlayerActions({}, {}, {}, {}), {}, {}, {}, {},
-            )
-        },
+        "transcript" to { Transcript(meeting, segments, peaks, PlayerUi(positionMs = 900, playing = true)) },
+        "transcript-plain" to { Transcript(meeting.copy(title = long), segments, null, PlayerUi(300_000)) },
+        "transcript-processing" to { Transcript(recordings[2].recording, segments, peaks, PlayerUi()) },
+        "transcript-failed" to { Transcript(recordings[3].recording, emptyList(), null, PlayerUi()) },
         "languages" to { LanguagesScreen(packs, {}, {}, {}) },
-        "settings" to { SettingsScreen(118_000_000, {}, {}) },
+        "settings" to { SettingsScreen(StorageUi(82_000_000, 36_000_000), true, {}, {}, {}) },
     )
 
     @Test

@@ -1,6 +1,7 @@
 package app.transy.ui
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -8,21 +9,27 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
@@ -30,8 +37,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.transy.R
 
 /** Set while screens change into each other; absent when a screen is shown on its own. */
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -51,6 +61,35 @@ fun Modifier.becomes(key: String, millis: Int): Modifier {
             boundsTransform = BoundsTransform { _, _ -> tween(millis, easing = Settle) },
             resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
         )
+    }
+}
+
+/** Like [becomes], for text whose size differs between the screens: it is scaled, not laid out again. */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+fun Modifier.becomesText(key: String, millis: Int): Modifier {
+    val change = LocalScreenChange.current ?: return this
+    return with(change.shared) {
+        this@becomesText.sharedBounds(
+            rememberSharedContentState(key),
+            change.screen,
+            boundsTransform = BoundsTransform { _, _ -> tween(millis, easing = Settle) },
+        )
+    }
+}
+
+/** A small floating action above the dock. */
+@Composable
+fun GlassChip(@StringRes label: Int, @DrawableRes icon: Int = R.drawable.ic_down, onClick: () -> Unit) {
+    GlassSurface(shape = CircleShape) {
+        Row(
+            Modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(start = 14.dp, end = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(painterResource(icon), null, Modifier.size(20.dp))
+            Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
+        }
     }
 }
 

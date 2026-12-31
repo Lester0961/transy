@@ -67,7 +67,16 @@
   {
    "id": "ar",
    "languages": [
-    "ar"
+    "ar",
+    "ar-EG",
+    "ar-IQ",
+    "ar-MA",
+    "ar-DZ",
+    "ar-TN",
+    "ar-LY",
+    "ar-SD",
+    "ar-YE",
+    "ar-MR"
    ],
    "file": {
     "name": "ar.tzf",
@@ -93,6 +102,7 @@
    "languages": [
     "bg",
     "sr",
+    "sr_latn",
     "hr",
     "bs",
     "sl",
@@ -306,7 +316,8 @@
   {
    "id": "ku",
    "languages": [
-    "ku"
+    "ku-Kurmanji",
+    "ku-Sorani"
    ],
    "file": {
     "name": "ku.tzf",
@@ -357,7 +368,8 @@
    "languages": [
     "nl",
     "sv",
-    "no",
+    "no-Bokmål",
+    "no-Nynorsk",
     "da",
     "is",
     "af"
@@ -477,7 +489,9 @@
   {
    "id": "uz",
    "languages": [
-    "uz"
+    "uz-Latn",
+    "uz-Cyrl",
+    "en"
    ],
    "file": {
     "name": "uz.tzf",
@@ -513,7 +527,8 @@
   {
    "id": "zh",
    "languages": [
-    "zh"
+    "zh-Hans",
+    "zh-Hant"
    ],
    "file": {
     "name": "zh.tzf",

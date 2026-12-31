@@ -3,6 +3,7 @@ package app.transy.data
 import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -52,6 +53,9 @@ data class SegmentRow(
     val edited: Boolean = false,
 )
 
+/** A row of the home list. [preview] is the first sentence of the transcript. */
+data class RecordingSummary(@Embedded val recording: Recording, val preview: String?)
+
 @Dao
 abstract class LibraryDao {
     @Insert
@@ -59,6 +63,12 @@ abstract class LibraryDao {
 
     @Query("SELECT * FROM Recording ORDER BY createdAt DESC")
     abstract fun recordings(): Flow<List<Recording>>
+
+    @Query(
+        "SELECT Recording.*, (SELECT text FROM segment WHERE recordingId = Recording.id ORDER BY startMs, id LIMIT 1) " +
+            "AS preview FROM Recording ORDER BY createdAt DESC",
+    )
+    abstract fun summaries(): Flow<List<RecordingSummary>>
 
     @Query("SELECT * FROM Recording WHERE id = :id")
     abstract fun recording(id: Long): Flow<Recording?>
@@ -108,6 +118,8 @@ abstract class TransyDatabase : RoomDatabase() {
 /** Recordings with their audio files and transcripts. */
 class Library(private val dao: LibraryDao, private val directory: File) {
     val recordings: Flow<List<Recording>> = dao.recordings()
+
+    val summaries: Flow<List<RecordingSummary>> = dao.summaries()
 
     fun recording(id: Long): Flow<Recording?> = dao.recording(id)
 

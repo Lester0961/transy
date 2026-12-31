@@ -30,9 +30,6 @@
     <string name="failed">This recording could not be processed. The audio is kept.</string>
     <string name="no_speech">No speech was recognized.</string>
     <string name="play">Play</string>
-    <string name="back_10">Back 10 seconds</string>
-    <string name="forward_10">Forward 10 seconds</string>
-    <string name="speed">Speed</string>
     <string name="delete">Delete</string>
     <string name="delete_question">Delete this recording and its transcript?</string>
     <string name="cancel">Cancel</string>
@@ -45,4 +42,18 @@
     <string name="manage_languages">Add or remove language packs</string>
     <string name="saving">Saving…</string>
     <string name="jump_to_latest">Jump to latest</string>
+    <string name="home_empty_hint">Tap Record. What is said appears as text while you listen.</string>
+    <string name="add_language">Add a language</string>
+    <string name="processing">Improving the transcript…</string>
+    <string name="not_processed">Not processed. Open to try again.</string>
+    <string name="position">Playback position</string>
+    <string name="speed_value">Playback speed %1$s</string>
+    <string name="follow_playback">Follow playback</string>
+    <string name="also_languages">Also %1$s</string>
+    <string name="transcription">Transcription</string>
+    <string name="appearance">Appearance</string>
+    <string name="glass_effects">Glass effects</string>
+    <string name="glass_hint">Controls blur what is behind them.</string>
+    <string name="glass_unavailable">Off for now: battery saver is on, or this phone does not support it.</string>
+    <string name="recordings">Recordings</string>
 </resources>
