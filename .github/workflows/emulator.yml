@@ -26,6 +26,7 @@ jobs:
         with:
           gradle-version: 9.9.4
       - run: python3 tools/fetch_test_assets.py
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -36,6 +37,8 @@ jobs:
           api-level: 33
           arch: x86_64
           profile: pixel_6
+          # The film and the waveform need them; Compose tests use their own clock.
+          disable-animations: false
           script: bash tools/smoke.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

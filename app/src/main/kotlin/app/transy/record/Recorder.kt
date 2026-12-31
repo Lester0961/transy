@@ -46,6 +46,7 @@ data class LiveState(
     val partial: List<Word> = emptyList(),
     val storageFull: Boolean = false,
     val failed: Boolean = false,
+    val language: String = "",
 )
 
 /** Records, transcribes live, and finalizes recordings. Transcription runs on one thread pinned to the fast cores. */
@@ -83,7 +84,7 @@ class Recorder(private val library: Library, private val models: ModelStore) {
     /** Returns when [stop] is called, the source ends, or storage fills. */
     suspend fun record(recording: Recording, source: AudioSource) = coroutineScope {
         _levels.value = emptyList()
-        _live.value = LiveState(recording.id)
+        _live.value = LiveState(recording.id, language = recording.language)
         val pcm = File(recording.audioPath)
         val writer = PcmWriter(pcm)
         var done = false
@@ -166,13 +167,13 @@ class Recorder(private val library: Library, private val models: ModelStore) {
                 Pcm.repair(pcm)
                 library.setState(id, RecordingState.FINALIZING)
                 library.setDuration(id, Pcm.durationMs(pcm))
+                // Playback works without the waveform, so failing to save it must not fail the recording.
+                withContext(Dispatchers.IO) { runCatching { library.savePeaks(id, peaks(pcm)) } }
                 val words = transcribeFile(id, recording.language, pcm)
                 library.replaceTranscript(id, segmentsOf(words))
                 withContext(Dispatchers.IO) { Aac.encode(pcm, compressed) }
             }
             library.setAudio(id, compressed.absolutePath)
-            // Playback works without the waveform, so failing to save it must not fail the recording.
-            if (pcm.isFile) withContext(Dispatchers.IO) { runCatching { library.savePeaks(id, peaks(pcm)) } }
             pcm.delete()
             library.setState(id, RecordingState.READY)
         } catch (e: CancellationException) {

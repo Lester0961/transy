@@ -67,6 +67,10 @@ class GateBTest {
     @Test
     fun downloadRecordOfflineReopenAndPlay() {
         val source = clip()
+        // Other tests share this installation; start as a fresh one.
+        app.settings.edit().clear().commit()
+        app.models.remove("ko")
+        runBlocking { app.library.recordings.first().forEach { app.library.delete(it.id) } }
         app.audioSource = {
             object : AudioSource {
                 // Twice real time, so the live screen can be observed.

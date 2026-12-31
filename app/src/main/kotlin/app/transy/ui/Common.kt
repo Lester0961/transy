@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -45,6 +46,7 @@ fun IconAction(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Uni
  *
  * @param scrolled whether content is beneath the top bar, which then turns to glass.
  * @param dock the controls on the floating glass panel at the bottom.
+ * @param floating one small control just above the dock.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,6 +56,8 @@ fun Page(
     scrolled: () -> Boolean = { false },
     actions: @Composable () -> Unit = {},
     dock: (@Composable () -> Unit)? = null,
+    titleColor: Color = LocalPalette.current.ink,
+    floating: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val source = rememberHazeState()
@@ -68,7 +72,7 @@ fun Page(
                         Box(Modifier.matchParentSize().graphicsLayer { alpha = frost }.glass(RectangleShape))
                     }
                     TopAppBar(
-                        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        title = { Text(title, color = titleColor, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         navigationIcon = { if (onBack != null) IconAction(R.drawable.ic_back, R.string.back, onBack) },
                         actions = { actions() },
                         colors = TopAppBarDefaults.topAppBarColors(
@@ -77,6 +81,8 @@ fun Page(
                     )
                 }
             },
+            floatingActionButton = floating,
+            floatingActionButtonPosition = FabPosition.Center,
             bottomBar = {
                 if (dock != null) {
                     Box(Modifier.navigationBarsPadding().padding(12.dp)) {

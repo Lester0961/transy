@@ -43,4 +43,6 @@
     <string name="storage_full">Storage is full. The recording was saved.</string>
     <string name="capture_failed">The microphone stopped. What was recorded is saved.</string>
     <string name="manage_languages">Add or remove language packs</string>
+    <string name="saving">Saving…</string>
+    <string name="jump_to_latest">Jump to latest</string>
 </resources>

@@ -48,6 +48,16 @@ class ScreenshotTest {
         Segment(2, 47_000, 52_000, "Ana will call the venue and confirm how many chairs we need."),
         Segment(3, 70_000, 74_000, "회의 장소는 다음 주에 다시 확인하겠습니다."),
     )
+    // Enough text to run beneath the glass.
+    private val live = LiveState(
+        1, 75_000, language = "en",
+        committed = List(9) { round ->
+            "We'll move the date to Friday. Ana will call the venue and ask about chairs. 회의 장소는 다음 주에 확인하겠습니다."
+                .split(' ').mapIndexed { i, text -> Word(text, round * 9_000L + i * 400, round * 9_000L + i * 400 + 350) }
+        }.flatten(),
+        partial = listOf(Word("and then we", 90_000, 90_400)),
+    )
+    private val levels = List(48) { (0.5f + 0.45f * kotlin.math.sin(it * 0.9f)) * if (it % 13 < 3) 0.05f else 1f }
     private val recordings = listOf(
         Recording(1, "Team meeting", "en", 0, 724_000, state = RecordingState.READY),
         Recording(2, "한국어 수업", "ko", 0, 2_890_000, state = RecordingState.READY),
@@ -62,7 +72,12 @@ class ScreenshotTest {
         "first-launch" to { OnboardingScreen(packs.take(2), {}, {}) },
         "home" to { HomeScreen(recordings, "en", listOf("en", "ko"), {}, {}, {}, {}) },
         "recording" to {
-            RecordingScreen(LiveState(1, 75_000, committed = words.take(4), partial = words.drop(4)), {}, {})
+            RecordingScreen(live, { levels }, {}, {})
+        },
+        "recording-paused" to { RecordingScreen(live.copy(paused = true), { levels }, {}, {}) },
+        "recording-saving" to { RecordingScreen(live.copy(stopping = true), { levels }, {}, {}) },
+        "recording-glass-off" to {
+            TransyTheme(glass = false) { RecordingScreen(live, { levels }, {}, {}) }
         },
         "transcript" to {
             TranscriptScreen(

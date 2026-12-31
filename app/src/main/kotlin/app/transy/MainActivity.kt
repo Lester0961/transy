@@ -12,7 +12,15 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -26,15 +34,18 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import app.transy.data.RecordingState
 import app.transy.models.ModelState
+import app.transy.record.LiveState
 import app.transy.record.RecordingService
 import app.transy.ui.HomeScreen
 import app.transy.ui.LanguagesScreen
+import app.transy.ui.LocalScreenChange
 import app.transy.ui.OnboardingScreen
 import app.transy.ui.Page
 import app.transy.ui.PackUi
 import app.transy.ui.PlayerActions
 import app.transy.ui.PlayerUi
 import app.transy.ui.RecordingScreen
+import app.transy.ui.ScreenChange
 import app.transy.ui.SettingsScreen
 import app.transy.ui.TranscriptScreen
 import app.transy.ui.TransyTheme
@@ -53,6 +64,8 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private const val ONBOARDING = "onboarding"
+private const val RECORDING = "recording"
 private const val HOME = "home"
 private const val SETTINGS = "settings"
 private const val LANGUAGES = "languages"
@@ -61,51 +74,90 @@ private const val TRANSCRIPT = "transcript:"
 /** Packs offered on first launch. The rest are in Settings. */
 private val FIRST_PACKS = listOf("en-ru-uk", "ko")
 
+/** Also keeps the last state, so the recording screen can still be drawn while it leaves. */
+private class LastLive(var state: LiveState? = null)
+
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun Transy(app: TransyApp) {
     var onboarded by remember { mutableStateOf(app.settings.getBoolean("onboarded", false)) }
     var route by rememberSaveable { mutableStateOf(HOME) }
     val live by app.recorder.live.collectAsState()
+    val lastLive = remember { LastLive() }
+    live?.let { lastLive.state = it }
 
-    val current = live
+    val target = when {
+        !onboarded -> ONBOARDING
+        live != null -> RECORDING
+        else -> route
+    }
+    // Show the new recording once it stops.
+    LaunchedEffect(live?.recordingId) { live?.let { route = TRANSCRIPT + it.recordingId } }
+
+    SharedTransitionLayout {
+        AnimatedContent(
+            target,
+            transitionSpec = {
+                fadeIn(tween(220, delayMillis = 60)) togetherWith fadeOut(tween(160)) using null
+            },
+            label = "screen",
+        ) { screen ->
+            CompositionLocalProvider(LocalScreenChange provides ScreenChange(this@SharedTransitionLayout, this)) {
+                Screen(app, screen, current = screen == target, lastLive, { route = it }) { onboarded = true }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Screen(
+    app: TransyApp,
+    screen: String,
+    current: Boolean,
+    lastLive: LastLive,
+    go: (String) -> Unit,
+    onOnboarded: () -> Unit,
+) {
+    val context = LocalContext.current
     when {
-        !onboarded -> {
+        screen == ONBOARDING -> {
             val packs = packs(app, FIRST_PACKS)
             OnboardingScreen(packs, app.models::install) {
                 val first = packs.first { it.state == ModelState.Ready }.id
                 app.settings.edit().putBoolean("onboarded", true)
                     .putString("language", app.models.catalog.pack(first).languages.first()).apply()
-                onboarded = true
+                onOnboarded()
             }
         }
-        current != null -> {
-            val context = LocalContext.current
-            // Show the new recording once it stops.
-            LaunchedEffect(current.recordingId) { route = TRANSCRIPT + current.recordingId }
-            RecordingScreen(current, { RecordingService.togglePause(context) }, { RecordingService.stop(context) })
+        screen == RECORDING -> {
+            val live by app.recorder.live.collectAsState()
+            val levels = app.recorder.levels.collectAsState()
+            val state = live ?: lastLive.state ?: return
+            RecordingScreen(
+                state, { levels.value }, { RecordingService.togglePause(context) }, { RecordingService.stop(context) },
+            )
         }
-        route == SETTINGS -> {
-            BackHandler { route = HOME }
+        screen == SETTINGS -> {
+            BackHandler(current) { go(HOME) }
             var bytes by remember { mutableStateOf(0L) }
             LaunchedEffect(Unit) { bytes = withContext(Dispatchers.IO) { sizeOf(app.filesDir) } }
-            SettingsScreen(bytes, { route = LANGUAGES }) { route = HOME }
+            SettingsScreen(bytes, { go(LANGUAGES) }) { go(HOME) }
         }
-        route == LANGUAGES -> {
-            BackHandler { route = SETTINGS }
-            val context = LocalContext.current
+        screen == LANGUAGES -> {
+            BackHandler(current) { go(SETTINGS) }
             LanguagesScreen(
                 packs(app, app.models.catalog.packs.map { it.id }),
                 app.models::install,
                 onRemove = { id ->
                     if (!app.models.remove(id)) Toast.makeText(context, R.string.in_use, Toast.LENGTH_SHORT).show()
                 },
-            ) { route = SETTINGS }
+            ) { go(SETTINGS) }
         }
-        route.startsWith(TRANSCRIPT) -> {
-            BackHandler { route = HOME }
-            Transcript(app, route.removePrefix(TRANSCRIPT).toLong()) { route = HOME }
+        screen.startsWith(TRANSCRIPT) -> {
+            BackHandler(current) { go(HOME) }
+            Transcript(app, screen.removePrefix(TRANSCRIPT).toLong()) { go(HOME) }
         }
-        else -> Home(app, onOpen = { route = TRANSCRIPT + it }, onSettings = { route = SETTINGS })
+        else -> Home(app, onOpen = { go(TRANSCRIPT + it) }, onSettings = { go(SETTINGS) })
     }
 }
 
