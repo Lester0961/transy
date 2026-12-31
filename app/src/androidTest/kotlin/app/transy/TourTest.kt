@@ -42,9 +42,11 @@ class TourTest {
         throw AssertionError("Timed out waiting for $what")
     }
 
-    private fun find(text: String): AccessibilityNodeInfo? =
-        automation.rootInActiveWindow?.findAccessibilityNodeInfosByText(text)
-            ?.firstOrNull { it.text?.toString() == text || it.contentDescription?.toString() == text }
+    // Compose does not answer findAccessibilityNodeInfosByText, so walk the tree.
+    private fun find(text: String, node: AccessibilityNodeInfo? = automation.rootInActiveWindow): AccessibilityNodeInfo? {
+        if (node == null || node.text?.toString() == text || node.contentDescription?.toString() == text) return node
+        return (0 until node.childCount).firstNotNullOfOrNull { i -> node.getChild(i)?.let { find(text, it) } }
+    }
 
     private fun tap(text: String) {
         waitUntil(text) { find(text) != null }

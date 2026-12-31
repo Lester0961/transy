@@ -57,11 +57,17 @@ import kotlinx.coroutines.launch
 @Stable
 class Follower(val list: LazyListState) {
     var following by mutableStateOf(true)
+    private var last = 0
 
     suspend fun toEnd() {
         following = true
-        val last = list.layoutInfo.totalItemsCount - 1
-        if (last >= 0) list.scrollToItem(last, 100_000)
+        list.scrollToItem(last, 100_000)
+    }
+
+    /** Call when text was added; [lastIndex] is the new last item. */
+    suspend fun grew(lastIndex: Int) {
+        last = lastIndex
+        if (following) toEnd()
     }
 
     suspend fun watch() = snapshotFlow {
@@ -184,7 +190,7 @@ private fun LiveText(
     val unsettled = remember(partial) { partial.joinText() }
     // An unfinished sentence continues on the same line.
     val rows = if (sentences.isEmpty() || sentences.last().last() in ".?!。？！") sentences + "" else sentences
-    LaunchedEffect(rows.size, rows.last(), unsettled) { if (follower.following) follower.toEnd() }
+    LaunchedEffect(rows.size, rows.last(), unsettled) { follower.grew(rows.lastIndex) }
     LazyColumn(
         modifier.fillMaxWidth().testTag("live text"),
         state = follower.list,
