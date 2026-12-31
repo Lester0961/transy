@@ -6,7 +6,7 @@ adb logcat -G 4M
 gradle :asr:connectedDebugAndroidTest :app:installDebug
 # Show what ran, and fail if the device tests silently did not.
 adb logcat -d -s System.out | grep "ASR " | tee screenshots/asr.txt
-ran=$(grep -ho 'tests="[0-9]*"' asr/build/outputs/androidTest-results/connected/debug/*.xml | grep -o '[0-9]*' | paste -sd+ | bc)
+ran=$(cat asr/build/outputs/androidTest-results/connected/debug/*.xml | grep -o '<testcase ' | wc -l)
 echo "device tests run: $ran"
 test "$ran" -ge 6
 for mode in light dark; do
