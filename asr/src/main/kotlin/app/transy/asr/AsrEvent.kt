@@ -1,7 +1,6 @@
 package app.transy.asr
 
-/** A recognized word. [join] means it is written without a space before it. */
-data class Word(val text: String, val startMs: Long, val endMs: Long, val join: Boolean = false)
+import app.transy.core.Word
 
 sealed interface AsrEvent {
     data class Commit(val words: List<Word>) : AsrEvent

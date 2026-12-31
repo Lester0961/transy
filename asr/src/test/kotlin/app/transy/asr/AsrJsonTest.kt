@@ -1,5 +1,6 @@
 package app.transy.asr
 
+import app.transy.core.Word
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

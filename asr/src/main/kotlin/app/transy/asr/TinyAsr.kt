@@ -1,5 +1,6 @@
 package app.transy.asr
 
+import app.transy.core.Word
 import java.io.File
 
 /**

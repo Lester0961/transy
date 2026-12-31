@@ -1,5 +1,6 @@
 package app.transy.asr
 
+import app.transy.core.Word
 import android.os.Debug
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry

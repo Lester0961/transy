@@ -50,6 +50,7 @@ android {
 }
 
 dependencies {
+    api(project(":core"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20251224")
     androidTestImplementation("androidx.test:runner:1.7.0")
