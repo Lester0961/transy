@@ -30,6 +30,7 @@ import app.transy.record.RecordingService
 import app.transy.ui.HomeScreen
 import app.transy.ui.LanguagesScreen
 import app.transy.ui.OnboardingScreen
+import app.transy.ui.Page
 import app.transy.ui.PackUi
 import app.transy.ui.PlayerActions
 import app.transy.ui.PlayerUi
@@ -161,7 +162,10 @@ private fun Transcript(app: TransyApp, id: Long, onClose: () -> Unit) {
     val segments by remember(id) { app.library.segments(id) }.collectAsState(emptyList())
     val progress by app.recorder.progress.collectAsState()
     val scope = rememberCoroutineScope()
-    val shown = recording ?: return
+    val shown = recording ?: run {
+        Page("", onClose) {}
+        return
+    }
 
     var player by remember(id) { mutableStateOf<MediaPlayer?>(null) }
     var ui by remember(id) { mutableStateOf(PlayerUi()) }

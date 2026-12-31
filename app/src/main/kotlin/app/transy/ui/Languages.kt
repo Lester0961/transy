@@ -1,6 +1,7 @@
 package app.transy.ui
 
 import android.text.format.Formatter
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -109,7 +110,8 @@ fun SettingsScreen(storageBytes: Long, onLanguages: () -> Unit, onBack: () -> Un
         Column(Modifier.fillMaxSize().padding(padding)) {
             ListItem(
                 headlineContent = { Text(stringResource(R.string.languages)) },
-                trailingContent = { TextButton(onLanguages) { Text(stringResource(R.string.download)) } },
+                supportingContent = { Text(stringResource(R.string.manage_languages)) },
+                modifier = Modifier.clickable(onClick = onLanguages),
             )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.storage_used)) },

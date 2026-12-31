@@ -67,7 +67,7 @@ fun TranscriptScreen(
         title = recording.title,
         onBack = onBack,
         actions = {
-            TextButton({ newTitle = recording.title }) { Text(stringResource(R.string.rename)) }
+            IconAction(R.drawable.ic_edit, R.string.rename) { newTitle = recording.title }
             IconAction(R.drawable.ic_delete, R.string.delete) { confirmDelete = true }
         },
         bottomBar = { if (playable) PlayerBar(recording.durationMs, player, actions) },

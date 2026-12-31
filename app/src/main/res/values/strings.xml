@@ -42,4 +42,5 @@
     <string name="mic_needed">Transy needs the microphone to record.</string>
     <string name="storage_full">Storage is full. The recording was saved.</string>
     <string name="capture_failed">The microphone stopped. What was recorded is saved.</string>
+    <string name="manage_languages">Add or remove language packs</string>
 </resources>

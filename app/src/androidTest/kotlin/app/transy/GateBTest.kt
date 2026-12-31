@@ -55,6 +55,8 @@ class GateBTest {
 
     private fun screenshot(name: String) {
         compose.waitForIdle()
+        // Semantics can be ahead of what the display shows by a frame or two.
+        Thread.sleep(700)
         saveScreenshot(name, instrumentation.uiAutomation.takeScreenshot())
     }
 
