@@ -29,15 +29,32 @@ def labels():
     """The app's visible texts and descriptions as (label, x, y). Retries while the screen is still changing."""
     for _ in range(10):
         if "dumped" in adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False):
-            found = []
+            found, system = [], []
             for node in ET.fromstring(adb("shell", "cat", "/sdcard/ui.xml")).iter("node"):
                 label = node.get("text") or node.get("content-desc")
-                if label and node.get("package") == PACKAGE:
+                if label:
                     left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
-                    found.append((label, (left + right) // 2, (top + bottom) // 2))
-            return found
+                    entry = (label, (left + right) // 2, (top + bottom) // 2)
+                    (found if node.get("package") == PACKAGE else system).append(entry)
+            if not dismiss_frozen_system_app(system):
+                return found
         time.sleep(0.5)
     return []
+
+
+def dismiss_frozen_system_app(system):
+    """Emulators sometimes freeze their own apps and cover the screen with a dialog. A frozen Transy still fails."""
+    frozen = next((label for label, _, _ in system if label.endswith("isn't responding")), None)
+    if frozen is None:
+        return False
+    if "Transy" in frozen:
+        screenshot("failure")
+        sys.exit(frozen)
+    print("Emulator:", frozen)
+    for label, x, y in system:
+        if label == "Wait":
+            adb("shell", "input", "tap", str(x), str(y))
+    return True
 
 
 def wait_for(pattern, seconds=60):
