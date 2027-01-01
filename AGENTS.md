@@ -17,3 +17,7 @@
 - Raise `versionCode` and `versionName`, add `.github/release-notes/<tag>.md`, then push the tag.
 - The signing key lives outside the repository and in GitHub secrets. Never commit it or print its password.
 - `gh workflow run release.yml` runs everything except publishing.
+
+## Website
+- `site/` is hosted on Vercel, project `transy-app`. The `site` workflow builds the browser recognizer; do not build it locally.
+- Publish: download the `site` artifact, `vercel link --project transy-app` in it, `vercel deploy --prod`, then `gh workflow run site.yml` to test the public page.
