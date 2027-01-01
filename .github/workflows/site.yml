@@ -38,7 +38,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - run: npm run check
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
       - name: Test the live demo with recorded speech as the microphone
         run: |
@@ -46,6 +46,8 @@ jobs:
           for l in en ko; do ffmpeg -v error -i public/audio/$l.m4a -ar 48000 -ac 1 test-audio/$l.wav; done
           node scripts/live.mjs
       - run: node scripts/shots.mjs
+      - name: Check browsers, accessibility and weight
+        run: node scripts/check.mjs
       - name: Make the film
         if: always()
         run: |
