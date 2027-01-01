@@ -40,6 +40,7 @@ import app.transy.record.LiveState
 import app.transy.record.RecordingService
 import app.transy.ui.HomeScreen
 import app.transy.ui.LanguagesScreen
+import app.transy.ui.LicensesScreen
 import app.transy.ui.LocalScreenChange
 import app.transy.ui.OnboardingScreen
 import app.transy.ui.PackUi
@@ -72,6 +73,7 @@ private const val RECORDING = "recording"
 private const val HOME = "home"
 private const val SETTINGS = "settings"
 private const val LANGUAGES = "languages"
+private const val LICENSES = "licenses"
 private const val TRANSCRIPT = "transcript:"
 
 /** Packs offered on first launch. The rest are in Settings. */
@@ -155,7 +157,7 @@ private fun Screen(
                     StorageUi(sizeOf(File(app.filesDir, "recordings")), sizeOf(app.models.directory))
                 }
             }
-            SettingsScreen(storage, app.glass, { app.glass = it }, { go(LANGUAGES) }) { go(HOME) }
+            SettingsScreen(storage, app.glass, { app.glass = it }, { go(LANGUAGES) }, { go(LICENSES) }) { go(HOME) }
         }
         screen == LANGUAGES -> {
             BackHandler(current) { go(SETTINGS) }
@@ -166,6 +168,11 @@ private fun Screen(
                     if (!app.models.remove(id)) Toast.makeText(context, R.string.in_use, Toast.LENGTH_SHORT).show()
                 },
             ) { go(SETTINGS) }
+        }
+        screen == LICENSES -> {
+            BackHandler(current) { go(SETTINGS) }
+            val notices = remember { context.assets.open("notices.txt").use { it.readBytes().decodeToString() } }
+            LicensesScreen(notices) { go(SETTINGS) }
         }
         screen.startsWith(TRANSCRIPT) -> {
             BackHandler(current) { go(HOME) }

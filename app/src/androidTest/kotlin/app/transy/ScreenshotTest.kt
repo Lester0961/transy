@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import app.transy.core.DownloadException
 import app.transy.core.Segment
 import app.transy.core.Word
@@ -25,6 +26,7 @@ import app.transy.models.ModelState
 import app.transy.record.LiveState
 import app.transy.ui.HomeScreen
 import app.transy.ui.LanguagesScreen
+import app.transy.ui.LicensesScreen
 import app.transy.ui.OnboardingScreen
 import app.transy.ui.PackUi
 import app.transy.ui.PlayerActions
@@ -106,7 +108,11 @@ class ScreenshotTest {
         "transcript-processing" to { Transcript(recordings[2].recording, segments, peaks, PlayerUi()) },
         "transcript-failed" to { Transcript(recordings[3].recording, emptyList(), null, PlayerUi()) },
         "languages" to { LanguagesScreen(packs, {}, {}, {}) },
-        "settings" to { SettingsScreen(StorageUi(82_000_000, 36_000_000), true, {}, {}, {}) },
+        "settings" to { SettingsScreen(StorageUi(82_000_000, 36_000_000), true, {}, {}, {}, {}) },
+        "licenses" to {
+            val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
+            LicensesScreen(assets.open("notices.txt").use { it.readBytes().decodeToString() }) {}
+        },
     )
 
     @Test

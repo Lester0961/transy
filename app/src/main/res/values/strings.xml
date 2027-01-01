@@ -57,4 +57,8 @@
     <string name="glass_unavailable">Off for now: battery saver is on, or this phone does not support it.</string>
     <string name="recordings">Recordings</string>
     <string name="home_no_language">Add a language first. It is a download of about 40 MB.</string>
+    <string name="about">About</string>
+    <string name="version">Version</string>
+    <string name="licenses">Open-source licenses</string>
+    <string name="licenses_hint">Transy and the software it is built with</string>
 </resources>

@@ -197,6 +197,7 @@ fun SettingsScreen(
     glass: Boolean,
     onGlass: (Boolean) -> Unit,
     onLanguages: () -> Unit,
+    onLicenses: () -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -219,6 +220,13 @@ fun SettingsScreen(
             Group(R.string.storage_used)
             Setting(stringResource(R.string.recordings), size(storage?.recordings))
             Setting(stringResource(R.string.languages), size(storage?.languages))
+            Group(R.string.about)
+            val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+            Setting(stringResource(R.string.version), version)
+            Setting(
+                stringResource(R.string.licenses), stringResource(R.string.licenses_hint),
+                Modifier.clickable(role = Role.Button, onClick = onLicenses),
+            )
         }
     }
 }

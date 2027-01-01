@@ -56,4 +56,8 @@
     <string name="glass_unavailable">지금은 꺼져 있습니다. 절전 모드이거나 지원하지 않는 휴대전화입니다.</string>
     <string name="recordings">녹음</string>
     <string name="home_no_language">먼저 언어를 추가하세요. 약 40MB를 다운로드합니다.</string>
+    <string name="about">정보</string>
+    <string name="version">버전</string>
+    <string name="licenses">오픈소스 라이선스</string>
+    <string name="licenses_hint">Transy와 사용한 소프트웨어</string>
 </resources>

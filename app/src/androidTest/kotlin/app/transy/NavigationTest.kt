@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -94,6 +95,12 @@ class NavigationTest {
             await("Korean")
             compose.onNode(hasScrollToIndexAction()).performScrollToIndex(25)
             await("Also Swedish, Norwegian Bokmål, Norwegian Nynorsk, Danish, Icelandic, Afrikaans")
+            back()
+            await("Glass effects")
+            compose.onNodeWithText("Open-source licenses").performScrollTo().performClick()
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithText("TinyASR", substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
             back()
             await("Glass effects")
             back()
