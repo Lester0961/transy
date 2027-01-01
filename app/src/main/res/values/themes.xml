@@ -3,5 +3,7 @@
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@color/page</item>
+        <item name="android:windowLightStatusBar">@bool/dark_system_icons</item>
+        <item name="android:windowLightNavigationBar">@bool/dark_system_icons</item>
     </style>
 </resources>
