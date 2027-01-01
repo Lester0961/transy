@@ -78,7 +78,8 @@ def check_alive():
 def install(apk):
     print("Installing", apk)
     adb("install", "-r", str(apk))
-    for permission in ("RECORD_AUDIO", "POST_NOTIFICATIONS"):
+    sdk = int(adb("shell", "getprop", "ro.build.version.sdk"))
+    for permission in ("RECORD_AUDIO", "POST_NOTIFICATIONS")[: 2 if sdk >= 33 else 1]:
         adb("shell", "pm", "grant", PACKAGE, f"android.permission.{permission}")
 
 
