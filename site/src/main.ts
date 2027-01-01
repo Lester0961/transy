@@ -69,18 +69,13 @@ if (search) {
   });
 }
 
-// The 3D sentence, only where it can be held on screen and drawn well. Everyone else keeps the flat version.
-const roomy = matchMedia('(min-width: 761px) and (min-height: 520px) and (prefers-reduced-motion: no-preference)');
-const canDraw = () => {
-  const canvas = document.createElement('canvas');
-  return !!canvas.getContext('webgl2');
-};
-if (roomy.matches && canDraw()) {
-  document.getElementById('stage')!.classList.add('held-mode');
+// The 3D sentence, where the page has already made room for it (see index.html). Everyone else keeps the flat version.
+const stage = document.getElementById('stage')!;
+if (stage.classList.contains('held-mode')) {
   import('./glass/story')
     .then(({ tellStory }) => tellStory(players.en))
     .catch((error) => {
       console.error(error);
-      document.getElementById('stage')!.classList.remove('held-mode');
+      stage.classList.remove('held-mode');
     });
 }
