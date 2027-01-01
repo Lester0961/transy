@@ -92,6 +92,8 @@ def main():
     install(previous)
     launch()
     wait_for("Korean")
+    # Let the opening animation and the status bar settle.
+    time.sleep(3)
     screenshot("1-first-launch")
     tap("Download", index=-1)
     wait_for("Ready", seconds=300)
