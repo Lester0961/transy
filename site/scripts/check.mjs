@@ -68,7 +68,15 @@ for (const width of [390, 1440]) {
   await page.addStyleTag({ content: ':root { font-size: 200% }' });
   await page.waitForTimeout(500);
   const wider = await overflow(page);
-  if (wider > 1) problems.push(`200% text at ${width}px: sideways scroll of ${wider}px`);
+  if (wider > 1) {
+    const out = await page.evaluate(() =>
+      [...document.querySelectorAll('body *')]
+        .filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+        .slice(0, 8)
+        .map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''} ${Math.round(el.getBoundingClientRect().right)}`),
+    );
+    problems.push(`200% text at ${width}px: sideways scroll of ${wider}px from ${out.join(', ')}`);
+  }
   await page.screenshot({ path: `shots/large-text-${width}.png` });
   console.log(`200% text at ${width}px: ${wider}px sideways`);
   await context.close();
