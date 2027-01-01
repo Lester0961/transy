@@ -75,12 +75,30 @@ for (const { language, seconds, words } of CASES) {
   await browser.close();
 }
 
-// A refused microphone gets a clear message.
-const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--deny-permission-prompts'] });
-const page = await browser.newPage();
-await page.goto(BASE);
-await page.locator('#demo .start').click();
-await page.locator('#demo .status', { hasText: /microphone is blocked/ }).waitFor({ timeout: 180_000 });
+// Each failure gets its own message: a refused or missing microphone, a damaged and an interrupted download.
+const refuses = (name) => (page) =>
+  page.addInitScript((name) => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('test', name));
+  }, name);
+const FAILURES = [
+  ['refused microphone', refuses('NotAllowedError'), /microphone is blocked/],
+  ['no microphone', refuses('NotFoundError'), /No microphone/],
+  ['damaged download', (page) => page.route(/huggingface\.co/, (r) => r.fulfill({ body: 'not a model', headers: { 'access-control-allow-origin': '*' } })), /didn't pass its check/],
+  ['lost connection', (page) => page.route(/huggingface\.co/, (r) => r.abort()), /download was interrupted/],
+];
+const browser = await chromium.launch();
+for (const [name, arrange, message] of FAILURES) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  page.on('pageerror', (e) => problems.push(String(e)));
+  await arrange(page);
+  await page.goto(BASE);
+  await page.locator('#demo .start').click();
+  await page.locator('#demo .status', { hasText: message }).waitFor({ timeout: 180_000 });
+  await page.locator('#demo .start:enabled').waitFor();
+  console.log(`${name}: ${await page.locator('#demo .status').textContent()}`);
+  await context.close();
+}
 await browser.close();
 
 server.kill();
