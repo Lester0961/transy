@@ -47,6 +47,7 @@ export function tellStory(player: Player) {
   let line: { x: number; y: number }[] = [];
   let under: { x: number; y: number }[] = [];
   let hero: Fin[] = [];
+  let heroY = 0;
   let centred: Fin[] = [];
   let spaced: Fin[] = [];
   let landed: Fin[] = [];
@@ -62,8 +63,13 @@ export function tellStory(player: Player) {
     const left = (width - span) / 2;
     const step = span / COUNT;
 
+    // In the opening the bars live between the download button and the player, whatever the window's height.
+    const top = $<HTMLElement>('.get').getBoundingClientRect().bottom + scrollY + 36;
+    const bottom = control.offsetTop - 64;
+    const tallest = clamp(bottom - top, 60, height * 0.22);
+    heroY = Math.max((top + bottom) / 2, height * 0.66);
     hero = levels.map((level, i) => ({
-      x: left + (i + 0.5) * step, y: height * 0.7, w: step * 0.62, h: Math.max(level * height * 0.22, 5), d: 34,
+      x: left + (i + 0.5) * step, y: heroY, w: step * 0.62, h: Math.max(level * tallest, 5), d: 30,
     }));
     centred = levels.map((level, i) => ({
       x: left + (i + 0.5) * step, y: height * 0.46, w: step * 0.62, h: Math.max(level * height * 0.32, 5), d: 22,
@@ -169,9 +175,9 @@ export function tellStory(player: Player) {
     const frame: Frame = {
       fins,
       cx: width / 2,
-      cy: mix(mix(height * 0.7, height * 0.46, gather), fins[0].y, land),
-      yaw: -0.5 * (1 - gather),
-      pitch: 0.12 * (1 - gather),
+      cy: mix(mix(heroY, height * 0.46, gather), fins[0].y, land),
+      yaw: -0.34 * (1 - gather),
+      pitch: 0.05 * (1 - gather),
       glow,
       played,
       shadow: 0.9 * (1 - apart),

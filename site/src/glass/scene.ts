@@ -64,6 +64,9 @@ function softStudio(renderer: WebGLRenderer) {
   light(6, 36, -32, 4, 18, 0xcdeee6, 3);
   light(4, 30, 34, -2, 12, 0xffffff, 2);
   light(30, 3, 4, -14, 30, 0x7ccfc0, 1.4);
+  // Behind the viewer, so that faces turned to the front have something to reflect.
+  light(26, 5, -10, 16, 44, 0xe6faf4, 2.2);
+  light(44, 2, 6, -4, 46, 0x7ccfc0, 1.2);
   const generator = new PMREMGenerator(renderer);
   const map = generator.fromScene(room, 0.03).texture;
   generator.dispose();
@@ -79,7 +82,7 @@ function backdropTexture() {
   g.fillStyle = '#0b1412';
   g.fillRect(0, 0, 1024, 512);
   const pool = g.createRadialGradient(512, 256, 0, 512, 256, 500);
-  pool.addColorStop(0, 'rgba(36, 84, 72, 0.75)');
+  pool.addColorStop(0, 'rgba(54, 124, 106, 0.85)');
   pool.addColorStop(1, 'rgba(11, 20, 18, 0)');
   g.fillStyle = pool;
   g.fillRect(0, 0, 1024, 512);
@@ -92,10 +95,11 @@ function backdropTexture() {
     g.fillStyle = fade;
     g.fillRect(from, y, to - from, height);
   };
-  band(216, 10, 'rgba(230, 250, 244, 0.55)', 120, 900);
-  band(292, 22, 'rgba(124, 207, 192, 0.45)', 220, 1000);
-  band(168, 6, 'rgba(124, 207, 192, 0.35)', 40, 620);
-  band(340, 5, 'rgba(230, 250, 244, 0.25)', 300, 820);
+  band(214, 14, 'rgba(232, 255, 248, 0.95)', 60, 940);
+  band(290, 30, 'rgba(124, 207, 192, 0.85)', 160, 1020);
+  band(168, 8, 'rgba(124, 207, 192, 0.7)', 0, 660);
+  band(250, 6, 'rgba(232, 255, 248, 0.6)', 380, 1024);
+  band(344, 8, 'rgba(232, 255, 248, 0.5)', 240, 860);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   return texture;
@@ -144,24 +148,32 @@ export function createGlass(canvas: HTMLCanvasElement, count: number) {
     roughness: 0.08,
     metalness: 0,
     transmission: 1,
-    thickness: 30,
+    thickness: 22,
     ior: 1.52,
     attenuationColor: new Color(0x9fe6d6),
-    attenuationDistance: 55,
+    attenuationDistance: 140,
     clearcoat: 1,
     clearcoatRoughness: 0.05,
-    envMapIntensity: 1.5,
+    envMapIntensity: 2,
   });
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 aHalf;\nattribute float aGlow;\nvarying float vGlow;')
+      .replace('#include <common>', '#include <common>\nattribute vec3 aHalf;\nattribute float aGlow;\nvarying float vGlow;\nvarying float vUp;')
       .replace(
         '#include <begin_vertex>',
-        `#include <begin_vertex>\ntransformed += sign(position) * (aHalf - vec3(${(BOX / 2).toFixed(1)}));\nvGlow = aGlow;`,
+        `#include <begin_vertex>\ntransformed += sign(position) * (aHalf - vec3(${(BOX / 2).toFixed(1)}));\nvGlow = aGlow;\nvUp = transformed.y / aHalf.y;`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vGlow;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGlow * vec3(0.36, 0.92, 0.78);');
+      .replace('#include <common>', '#include <common>\nvarying float vGlow;\nvarying float vUp;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        // Bright rounded edges and a little light caught at both ends, as cast glass has, plus the voice passing through.
+        `#include <emissivemap_fragment>
+        float rim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 1.6);
+        float ends = smoothstep(0.35, 1.0, abs(vUp));
+        totalEmissiveRadiance += vec3(0.36, 0.78, 0.68) * (rim * 0.85 + ends * 0.22 + 0.035) * diffuseColor.rgb;
+        totalEmissiveRadiance += vGlow * vec3(0.36, 0.92, 0.78);`,
+      );
   };
 
   const bars = new InstancedMesh(geometry, material, count);

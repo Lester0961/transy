@@ -25,6 +25,8 @@ async function open(options, query = '?full') {
   await page.evaluate(() => document.fonts?.ready).catch(() => {});
   await page.waitForTimeout(2500);
   const wider = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  const broken = await page.evaluate(() => [...document.images].filter((i) => i.loading !== 'lazy' && !i.naturalWidth).map((i) => i.src));
+  problems.push(...broken.map((src) => `missing image ${src}`));
   if (wider > 1) problems.push(`sideways scroll of ${wider}px at ${options.viewport.width}px`);
   return page;
 }
@@ -35,7 +37,7 @@ const frames = (page) => page.evaluate(() => new Promise((r) => requestAnimation
 const story = (page, p) =>
   page.evaluate((p) => {
     const el = document.getElementById('story');
-    scrollTo(0, el.offsetTop + p * (el.offsetHeight - innerHeight));
+    scrollTo({ top: el.offsetTop + p * (el.offsetHeight - innerHeight), behavior: 'instant' });
   }, p);
 
 /** Moves the sample to a share of its length without playing it. */
@@ -62,7 +64,7 @@ for (const p of [0.1, 0.2, 0.31, 0.5, 0.7, 0.8, 0.86, 0.97]) {
   await shoot(desktop, `d-story-${String(Math.round(p * 100)).padStart(2, '0')}`);
 }
 for (const id of ['.compare', '.try', '.inapp', '.leaves', '.accuracy', '.languages', '.next', '.install', 'footer']) {
-  await desktop.evaluate((id) => document.querySelector(id).scrollIntoView(), id);
+  await desktop.evaluate((id) => document.querySelector(id).scrollIntoView({ behavior: 'instant' }), id);
   await shoot(desktop, `d-section-${id.replace('.', '')}`);
 }
 
