@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transy: speech to text on your phone</title>
+  <meta name="description" content="A free Android app that writes down speech on your phone. Record in English or Korean; after one language download it works offline." />
+  <meta name="theme-color" content="#0B1412" />
+  <meta property="og:title" content="Transy: speech to text on your phone" />
+  <meta property="og:description" content="Record in English or Korean. After one language download, transcription works offline." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/src/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/src/style.css" />
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="stage" id="stage">
+    <header class="top">
+      <a class="brand" href="./">Transy</a>
+      <nav aria-label="Main">
+        <a href="#try">Try it</a>
+        <a href="#languages">Languages</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/Lester0961/transy">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="title">
+        <div class="hero-words">
+          <h1 id="title">Speech to text,<br />on your phone.</h1>
+          <p class="lead">Record in English or Korean. After one language download, transcription works offline.</p>
+          <div class="get">
+            <a class="button" href="%APK_URL%">Download preview</a>
+            <p class="limits">Android 10 or later, 64-bit ARM, %SIZE%.<br />Tested on emulators, not yet on a physical phone.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- The glass sentence. Without 3D this is a flat waveform in normal flow; with it, a held stage. -->
+      <section class="story" id="story" aria-labelledby="story-title">
+        <div class="held">
+          <canvas class="glass" aria-hidden="true"></canvas>
+          <h2 id="story-title" class="story-title">From sound to words</h2>
+          <div class="flat" data-sample="en">
+            <!--WAVE:en-->
+          </div>
+          <ol class="words" data-words="en" aria-label="The words in the recording"><!--WORDS:en--></ol>
+          <div class="player" data-player="en">
+            <button type="button" class="play" aria-label="Play the sample"><span aria-hidden="true"></span></button>
+            <input type="range" class="seek" min="0" max="1000" value="0" step="1" aria-label="Position in the sample" />
+            <span class="time" aria-hidden="true">0:00</span>
+          </div>
+          <div class="captions">
+            <p data-step="1">Each bar shows how loud the voice was at that moment, measured from this recording.</p>
+            <p data-step="2">Transy finds the words and notes when each one starts.</p>
+            <p data-step="3">In the app, the bars become the timeline. Tap any word to hear it.</p>
+          </div>
+          <figure class="phone">
+            <img src="shots/transcript.webp" width="540" height="1200" alt="Transy showing the same sentence as text, with the recording's waveform as the playback bar" />
+          </figure>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="paper">
+    <section class="compare" aria-labelledby="compare-title">
+      <div class="intro">
+        <h2 id="compare-title">English and Korean</h2>
+        <p>Two public recordings, written down by Transy. Tap a word to hear it from there.</p>
+      </div>
+      <div class="samples">
+        <article data-sample="ko">
+          <h3 lang="ko">한국어</h3>
+          <!--WAVE:ko-->
+          <div class="player" data-player="ko">
+            <button type="button" class="play" aria-label="Play the Korean sample"><span aria-hidden="true"></span></button>
+            <input type="range" class="seek" min="0" max="1000" value="0" step="1" aria-label="Position in the Korean sample" />
+            <span class="time" aria-hidden="true">0:00</span>
+          </div>
+          <ol class="words" data-words="ko" lang="ko" aria-label="Words in the Korean recording"><!--WORDS:ko--></ol>
+        </article>
+        <article data-sample="en">
+          <h3>English</h3>
+          <!--WAVE:en-->
+          <div class="player" data-player="en">
+            <button type="button" class="play" aria-label="Play the English sample"><span aria-hidden="true"></span></button>
+            <input type="range" class="seek" min="0" max="1000" value="0" step="1" aria-label="Position in the English sample" />
+            <span class="time" aria-hidden="true">0:00</span>
+          </div>
+          <ol class="words" data-words="en" aria-label="Words in the English recording"><!--WORDS:en--></ol>
+        </article>
+      </div>
+      <p class="source">Audio from the <a href="https://huggingface.co/datasets/google/fleurs">FLEURS dataset</a> by Google, CC BY 4.0. How often Transy gets words wrong is under <a href="#accuracy">Accuracy</a>.</p>
+    </section>
+
+    <section class="try" id="try" aria-labelledby="try-title">
+      <h2 id="try-title">Try it with your voice</h2>
+      <p>Speak for up to 30 seconds and watch your words appear. Recognition runs in this browser, so your audio isn't uploaded. The first time, you download a language file: about 36 MB for English or 40 MB for Korean.</p>
+      <div class="demo" id="demo"><noscript><p>The live demo needs JavaScript.</p></noscript></div>
+    </section>
+
+    <section class="inapp" aria-labelledby="inapp-title">
+      <h2 id="inapp-title">In the app</h2>
+      <ol class="screens">
+        <li>
+          <img src="shots/recording.webp" width="540" height="1200" loading="lazy" alt="Transy recording: words appear while a waveform follows the voice" />
+          <p>Record, and read along as you go.</p>
+        </li>
+        <li>
+          <img src="shots/transcript.webp" width="540" height="1200" loading="lazy" alt="A finished transcript with the playback waveform" />
+          <p>Stop, and a second, more careful pass writes the final text.</p>
+        </li>
+        <li>
+          <img src="shots/playing.webp" width="540" height="1200" loading="lazy" alt="Playback with the spoken word highlighted" />
+          <p>Tap any word to hear that moment.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="leaves" aria-labelledby="leaves-title">
+      <h2 id="leaves-title">What leaves your phone</h2>
+      <table>
+        <tbody>
+          <tr><th scope="row">Your recordings</th><td>Nothing. They stay on the phone.</td></tr>
+          <tr><th scope="row">Transcripts</th><td>Nothing. They stay on the phone.</td></tr>
+          <tr><th scope="row">Language files</th><td>Downloaded from Hugging Face when you add a language.</td></tr>
+          <tr><th scope="row">Analytics and ads</th><td>None.</td></tr>
+          <tr><th scope="row">Android cloud backup</th><td>Turned off for Transy.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="accuracy" id="accuracy" aria-labelledby="accuracy-title">
+      <h2 id="accuracy-title">Accuracy</h2>
+      <table>
+        <thead>
+          <tr><td></td><th scope="col">Clean speech</th><th scope="col">With heavy noise added</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">English, words wrong</th><td>8.5%</td><td>23.4%</td></tr>
+          <tr><th scope="row">Korean, characters wrong</th><td>5.4%</td><td>7.9%</td></tr>
+        </tbody>
+      </table>
+      <p>Measured on 100 public FLEURS clips for each language, on a computer rather than through a phone microphone. Korean is counted by character because spacing varies. Distance, accents and room noise change the results.</p>
+    </section>
+
+    <section class="languages" id="languages" aria-labelledby="languages-title">
+      <div class="intro">
+        <h2 id="languages-title">38 language downloads</h2>
+        <p>English and Korean are measured above. The others come from the same speech model but haven't been tested in Transy.</p>
+        <label class="search" hidden>Search languages<input type="search" autocomplete="off" /></label>
+        <p class="found" role="status"></p>
+      </div>
+      <ul><!--LANGUAGES--></ul>
+    </section>
+
+    <section class="next" aria-labelledby="next-title">
+      <h2 id="next-title">Not in the app yet</h2>
+      <ul>
+        <li>Search across recordings</li>
+        <li>Editing transcripts</li>
+        <li>Importing audio files, and exporting text or subtitles</li>
+        <li>Optional summaries and to-dos, on the phone or online</li>
+      </ul>
+    </section>
+
+    <section class="install" id="install" aria-labelledby="install-title">
+      <div class="intro">
+        <h2 id="install-title">Install the preview</h2>
+        <a class="button" href="%APK_URL%">Download preview</a>
+        <p class="limits">Version %VERSION%, %SIZE%. <a href="%RELEASE_URL%">Release notes</a></p>
+      </div>
+      <div class="steps">
+        <ol>
+          <li>On your Android phone, download the file.</li>
+          <li>Open it. If Android asks, allow your browser to install apps, then tap <strong>Install</strong>.</li>
+          <li>Open Transy and download English, Korean or both.</li>
+        </ol>
+        <h3>You need</h3>
+        <p>Android 10 or later on a 64-bit ARM phone, about 40 MB for each language, and room for recordings (about 115 MB an hour while recording, much less after).</p>
+        <h3>Before you rely on it</h3>
+        <ul>
+          <li>It hasn't been tried on a physical phone yet.</li>
+          <li>Android 10 is supported but not tested.</li>
+          <li>Some phones stop long recordings in the background. Allow Transy to run in the background in your battery settings.</li>
+          <li>If you installed an earlier test build, uninstall it first. That deletes its recordings.</li>
+        </ul>
+        <h3>Check the file</h3>
+        <p>SHA-256</p>
+        <p class="sum"><code>%SHA256%</code></p>
+      </div>
+    </section>
+
+    <footer>
+      <p>Transy is free and open source under the Apache License 2.0.</p>
+      <p>
+        <a href="https://github.com/Lester0961/transy">Source code</a>
+        <a href="https://github.com/Lester0961/transy/issues">Report a problem</a>
+        <a href="%RELEASE_URL%">Licences and notices</a>
+      </p>
+      <p>Sample audio: FLEURS by Google, CC BY 4.0. Typeface: Public Sans, SIL Open Font License. Speech recognition: <a href="https://github.com/dkaraush/tinyasr">TinyASR</a>.</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,319 @@
+{
+ "release": {
+  "tag": "v0.2.0-preview.1",
+  "version": "0.2.0-preview.1",
+  "url": "https://github.com/Lester0961/transy/releases/download/v0.2.0-preview.1/transy-0.2.0-preview.1.apk",
+  "size": "5.4 MB",
+  "sha256": "ce58750784e41894e953be5b142d8036d39dcc8641de65d9a12a22959f800a3b",
+  "page": "https://github.com/Lester0961/transy/releases/tag/v0.2.0-preview.1"
+ },
+ "languages": [
+  {
+   "name": "Amharic",
+   "also": [],
+   "megabytes": 39,
+   "tested": false
+  },
+  {
+   "name": "Arabic",
+   "also": [
+    "Arabic (Egypt)",
+    "Arabic (Iraq)",
+    "Arabic (Morocco)",
+    "Arabic (Algeria)",
+    "Arabic (Tunisia)",
+    "Arabic (Libya)",
+    "Arabic (Sudan)",
+    "Arabic (Yemen)",
+    "Arabic (Mauritania)"
+   ],
+   "megabytes": 34,
+   "tested": false
+  },
+  {
+   "name": "Bangla",
+   "also": [],
+   "megabytes": 38,
+   "tested": false
+  },
+  {
+   "name": "Belarusian",
+   "also": [],
+   "megabytes": 39,
+   "tested": false
+  },
+  {
+   "name": "Bulgarian",
+   "also": [
+    "Serbian",
+    "Serbian (Latin)",
+    "Croatian",
+    "Bosnian",
+    "Slovenian",
+    "Macedonian"
+   ],
+   "megabytes": 39,
+   "tested": false
+  },
+  {
+   "name": "Burmese",
+   "also": [],
+   "megabytes": 38,
+   "tested": false
+  },
+  {
+   "name": "Cantonese",
+   "also": [],
+   "megabytes": 42,
+   "tested": false
+  },
+  {
+   "name": "Dutch",
+   "also": [
+    "Swedish",
+    "Norwegian Bokmål",
+    "Norwegian Nynorsk",
+    "Danish",
+    "Icelandic",
+    "Afrikaans"
+   ],
+   "megabytes": 41,
+   "tested": false
+  },
+  {
+   "name": "English",
+   "also": [
+    "Russian",
+    "Ukrainian"
+   ],
+   "megabytes": 36,
+   "tested": true
+  },
+  {
+   "name": "English",
+   "also": [
+    "Spanish",
+    "Italian",
+    "Portuguese"
+   ],
+   "megabytes": 35,
+   "tested": false
+  },
+  {
+   "name": "English",
+   "also": [
+    "Persian"
+   ],
+   "megabytes": 33,
+   "tested": false
+  },
+  {
+   "name": "English",
+   "also": [
+    "Khmer"
+   ],
+   "megabytes": 33,
+   "tested": false
+  },
+  {
+   "name": "French",
+   "also": [
+    "German"
+   ],
+   "megabytes": 35,
+   "tested": false
+  },
+  {
+   "name": "Georgian",
+   "also": [
+    "Armenian"
+   ],
+   "megabytes": 39,
+   "tested": false
+  },
+  {
+   "name": "Greek",
+   "also": [],
+   "megabytes": 38,
+   "tested": false
+  },
+  {
+   "name": "Gujarati",
+   "also": [
+    "Bangla",
+    "Punjabi",
+    "Sinhala",
+    "Odia",
+    "Assamese"
+   ],
+   "megabytes": 41,
+   "tested": false
+  },
+  {
+   "name": "Hebrew",
+   "also": [],
+   "megabytes": 40,
+   "tested": false
+  },
+  {
+   "name": "Hindi",
+   "also": [
+    "Marathi",
+    "Urdu"
+   ],
+   "megabytes": 34,
+   "tested": false
+  },
+  {
+   "name": "Hungarian",
+   "also": [
+    "Finnish",
+    "Estonian"
+   ],
+   "megabytes": 40,
+   "tested": false
+  },
+  {
+   "name": "Indonesian",
+   "also": [
+    "Malay"
+   ],
+   "megabytes": 34,
+   "tested": false
+  },
+  {
+   "name": "Japanese",
+   "also": [],
+   "megabytes": 41,
+   "tested": false
+  },
+  {
+   "name": "Kazakh",
+   "also": [
+    "Kyrgyz"
+   ],
+   "megabytes": 40,
+   "tested": false
+  },
+  {
+   "name": "Korean",
+   "also": [],
+   "megabytes": 40,
+   "tested": true
+  },
+  {
+   "name": "Kurdish",
+   "also": [
+    "Central Kurdish"
+   ],
+   "megabytes": 39,
+   "tested": false
+  },
+  {
+   "name": "Lithuanian",
+   "also": [
+    "Latvian"
+   ],
+   "megabytes": 39,
+   "tested": false
+  },
+  {
+   "name": "Mongolian",
+   "also": [],
+   "megabytes": 39,
+   "tested": false
+  },
+  {
+   "name": "Persian",
+   "also": [],
+   "megabytes": 38,
+   "tested": false
+  },
+  {
+   "name": "Polish",
+   "also": [
+    "Czech",
+    "Slovak"
+   ],
+   "megabytes": 34,
+   "tested": false
+  },
+  {
+   "name": "Romanian",
+   "also": [
+    "Albanian"
+   ],
+   "megabytes": 39,
+   "tested": false
+  },
+  {
+   "name": "Simplified Chinese",
+   "also": [
+    "Traditional Chinese"
+   ],
+   "megabytes": 40,
+   "tested": false
+  },
+  {
+   "name": "Tajik",
+   "also": [],
+   "megabytes": 39,
+   "tested": false
+  },
+  {
+   "name": "Tamil",
+   "also": [
+    "Telugu",
+    "Kannada",
+    "Malayalam"
+   ],
+   "megabytes": 41,
+   "tested": false
+  },
+  {
+   "name": "Tatar",
+   "also": [
+    "Bashkir"
+   ],
+   "megabytes": 40,
+   "tested": false
+  },
+  {
+   "name": "Thai",
+   "also": [
+    "Lao"
+   ],
+   "megabytes": 39,
+   "tested": false
+  },
+  {
+   "name": "Turkish",
+   "also": [
+    "Azerbaijani"
+   ],
+   "megabytes": 34,
+   "tested": false
+  },
+  {
+   "name": "Turkmen",
+   "also": [],
+   "megabytes": 39,
+   "tested": false
+  },
+  {
+   "name": "Uzbek (Latin)",
+   "also": [
+    "Uzbek (Cyrillic)",
+    "English"
+   ],
+   "megabytes": 37,
+   "tested": false
+  },
+  {
+   "name": "Vietnamese",
+   "also": [],
+   "megabytes": 39,
+   "tested": false
+  }
+ ]
+}
