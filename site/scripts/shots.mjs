@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
-const URL_BASE = 'http://localhost:4173/transy/';
+const URL_BASE = 'http://localhost:4173/';
 const OUT = 'shots';
 const server = spawn('npx', ['vite', 'preview', '--port', '4173', '--strictPort'], { stdio: 'inherit' });
 for (let i = 0; i < 60; i++) {

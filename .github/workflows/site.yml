@@ -59,27 +59,16 @@ jobs:
           name: site-shots
           path: site/shots/
           retention-days: 14
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: site
           path: site/dist/
-
-  deploy:
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+          retention-days: 7
 
   verify:
-    needs: deploy
+    # After `vercel deploy`: gh workflow run site.yml
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -97,7 +86,7 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
       - name: Test the live demo on the published page
         env:
-          SITE_URL: https://lester0961.github.io/transy/
+          SITE_URL: https://transy-app.vercel.app/
         run: |
           mkdir -p test-audio
           for l in en ko; do ffmpeg -v error -i public/audio/$l.m4a -ar 48000 -ac 1 test-audio/$l.wav; done

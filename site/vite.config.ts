@@ -57,7 +57,7 @@ function page(): Plugin {
 }
 
 export default defineConfig({
-  base: '/transy/',
+  base: '/',
   plugins: [page()],
   build: { target: 'es2022', assetsInlineLimit: 0 },
 });

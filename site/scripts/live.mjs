@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 
 // SITE_URL tests the published page instead of a local build.
-const BASE = process.env.SITE_URL ?? 'http://localhost:4173/transy/';
+const BASE = process.env.SITE_URL ?? 'http://localhost:4173/';
 const CASES = [
   { language: 'en', seconds: 7, words: ['research', 'genetic', 'variation'] },
   { language: 'ko', seconds: 16, words: ['충격', '때문', '문화'] },

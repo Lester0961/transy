@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { AxeBuilder } from '@axe-core/playwright';
 import { chromium, firefox, webkit } from 'playwright';
 
-const BASE = 'http://localhost:4173/transy/';
+const BASE = 'http://localhost:4173/';
 const server = spawn('npx', ['vite', 'preview', '--port', '4173', '--strictPort'], { stdio: 'inherit' });
 for (let i = 0; i < 60; i++) {
   if (await fetch(BASE).then((r) => r.ok, () => false)) break;
