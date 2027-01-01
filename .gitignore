@@ -26,3 +26,5 @@ screenshots/
 *.tpar
 asr/src/androidTest/assets/
 app/src/androidTest/assets/
+
+.taste-skill/
