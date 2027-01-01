@@ -1,2 +1,5 @@
 /shots/
+/wasm/target/
+/public/tinyasr.wasm
+/test-audio/
 /dist/

@@ -188,7 +188,22 @@ h1 { font-size: clamp(2.6rem, 6.2vw, 5.75rem); letter-spacing: -0.015em; }
 
 .try, .next { display: grid; gap: 1rem; }
 .try > p, .accuracy p, .next li { max-width: 60ch; }
-.demo { min-height: 1rem; }
+.demo { min-height: 1rem; display: grid; gap: 1rem; justify-items: start; max-width: 52rem; }
+.demo [hidden] { display: none; }
+.choose { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.choose legend { font-weight: 600; margin-bottom: 0.35rem; }
+.choose label { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; }
+.choose input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.demo .button { border: 0; cursor: pointer; }
+.demo .button:disabled { opacity: 0.6; cursor: default; }
+.demo .stop { background: #a82f1d; }
+.quiet { min-height: 2.75rem; border: 0; padding: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.demo progress { width: min(100%, 24rem); accent-color: var(--accent); }
+.status:empty { display: none; }
+.said { width: 100%; padding: 1.25rem 1.5rem; border-radius: 1rem; background: var(--pale); font-size: 1.3rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.said .pending { color: var(--muted); }
+.fine { font-size: 0.9375rem; color: var(--muted); }
 
 .inapp { display: grid; gap: 2.5rem; }
 .screens { list-style: none; padding: 0; display: grid; gap: clamp(1.5rem, 3vw, 3rem); grid-template-columns: repeat(3, minmax(0, 1fr)); }

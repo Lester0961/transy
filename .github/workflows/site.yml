@@ -2,7 +2,7 @@ name: site
 
 on:
   push:
-    paths: ['site/**', 'app/src/main/assets/catalog.json', '.github/workflows/site.yml']
+    paths: ['site/**', 'asr/native/tinyasr/**', 'app/src/main/assets/catalog.json', '.github/workflows/site.yml']
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,12 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: site/package-lock.json
+      - name: Build the browser recognizer
+        working-directory: site/wasm
+        run: |
+          RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target wasm32-unknown-unknown
+          cp target/wasm32-unknown-unknown/release/transy_web.wasm ../public/tinyasr.wasm
+          ls -l ../public/tinyasr.wasm
       - run: npm ci
       - run: npm run prepare-data
         env:
@@ -33,11 +39,16 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - name: Test the live demo with recorded speech as the microphone
+        run: |
+          mkdir -p test-audio
+          for l in en ko; do ffmpeg -v error -i public/audio/$l.m4a -ar 48000 -ac 1 test-audio/$l.wav; done
+          node scripts/live.mjs
       - run: node scripts/shots.mjs
       - name: Make the film
         if: always()
         run: |
-          sudo apt-get update -q && sudo apt-get install -yq ffmpeg
           ffmpeg -v error -framerate 20 -i shots/film/%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 22 -y shots/film.mp4
           rm -r shots/film
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,0 +1,21 @@
+# The browser build of the vendored TinyASR, after its web/wasm wrapper (Apache 2.0). One thread: GitHub Pages cannot
+# send the headers that shared memory needs. Built by .github/workflows/site.yml.
+[package]
+name = "transy-web"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tinyasr = { path = "../../asr/native/tinyasr", features = ["c-api"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
+[workspace]

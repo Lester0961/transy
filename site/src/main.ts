@@ -1,3 +1,4 @@
+import { livePanel } from './live/panel';
 import { formatTime, Player, wordAt, type Key } from './player';
 
 const players: Record<Key, Player> = { en: new Player('en'), ko: new Player('ko') };
@@ -48,6 +49,8 @@ for (const article of $$<HTMLElement>('[data-sample]')) {
     bars.forEach((bar, i) => bar.classList.toggle('played', i < played));
   });
 }
+
+livePanel(document.getElementById('demo')!);
 
 const search = document.querySelector<HTMLLabelElement>('.search');
 if (search) {
