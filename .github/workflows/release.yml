@@ -167,7 +167,8 @@ jobs:
           notes=.github/release-notes/$GITHUB_REF_NAME.md
           test -f "$notes"
           mv out/transy.apk "out/transy-$version.apk"
-          mv out/mapping.txt "out/transy-$version-mapping.txt"
+          gzip -9 -c out/mapping.txt > "out/transy-$version-mapping.txt.gz"
+          rm out/mapping.txt
           (cd out && sha256sum "transy-$version.apk" > "transy-$version.apk.sha256")
           cp app/src/main/assets/notices.txt out/THIRD-PARTY-NOTICES.txt
           gh release create "$GITHUB_REF_NAME" out/* LICENSE --verify-tag --prerelease \
