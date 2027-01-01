@@ -5,12 +5,13 @@ import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 
-const BASE = 'http://localhost:4173/transy/';
+// SITE_URL tests the published page instead of a local build.
+const BASE = process.env.SITE_URL ?? 'http://localhost:4173/transy/';
 const CASES = [
   { language: 'en', seconds: 7, words: ['research', 'genetic', 'variation'] },
   { language: 'ko', seconds: 16, words: ['충격', '때문', '문화'] },
 ];
-const server = spawn('npx', ['vite', 'preview', '--port', '4173', '--strictPort'], { stdio: 'inherit' });
+const server = process.env.SITE_URL ? null : spawn('npx', ['vite', 'preview', '--port', '4173', '--strictPort'], { stdio: 'inherit' });
 for (let i = 0; i < 60; i++) {
   if (await fetch(BASE).then((r) => r.ok, () => false)) break;
   await new Promise((r) => setTimeout(r, 500));
@@ -68,7 +69,7 @@ for (const { language, seconds, words } of CASES) {
 
   for (const r of requests) {
     const host = new URL(r.url).hostname;
-    const allowed = r.url.startsWith('blob:') || host === 'localhost' || /(^|\.)(huggingface\.co|hf\.co)$/.test(host);
+    const allowed = r.url.startsWith('blob:') || host === new URL(BASE).hostname || /(^|\.)(huggingface\.co|hf\.co)$/.test(host);
     if (r.method !== 'GET' || r.body || !allowed) problems.push(`unexpected request: ${r.method} ${r.url} (${r.body} bytes)`);
   }
   console.log(`${language}: ${requests.length} requests, all downloads`);
@@ -101,7 +102,7 @@ for (const [name, arrange, message] of FAILURES) {
 }
 await browser.close();
 
-server.kill();
+server?.kill();
 if (problems.length) {
   console.log(problems.join('\n'));
   process.exit(1);
