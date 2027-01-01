@@ -205,6 +205,7 @@ export function livePanel(root: HTMLElement) {
     worker?.terminate();
     worker = null;
     loaded = null;
+    recorded = false;
     status.textContent = 'Download removed.';
     await rest();
   });
