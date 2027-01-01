@@ -1,5 +1,6 @@
 package app.transy
 
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -59,6 +60,18 @@ class NavigationTest {
 
     private fun await(text: String) = compose.waitUntil(10_000) {
         compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    /** Reads the tree TalkBack reads, which leaves out anything covered by something drawn later. */
+    @Test
+    fun screenReadersCanReadTheEmptyHome() {
+        clear()
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun reads(text: String, node: AccessibilityNodeInfo? = automation.rootInActiveWindow): Boolean =
+            node != null && (node.text?.toString() == text || (0 until node.childCount).any { reads(text, node.getChild(it)) })
+        ActivityScenario.launch(MainActivity::class.java).use {
+            compose.waitUntil(10_000) { reads("No recordings yet") }
+        }
     }
 
     @Test

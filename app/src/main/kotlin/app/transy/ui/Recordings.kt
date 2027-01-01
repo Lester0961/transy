@@ -88,15 +88,6 @@ fun HomeScreen(
             }
         },
     ) { padding ->
-        if (recordings != null && recordings.isEmpty()) {
-            Column(
-                Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-            ) {
-                Text(stringResource(R.string.home_empty), style = MaterialTheme.typography.headlineSmall)
-                Text(stringResource(if (languages.isEmpty()) R.string.home_no_language else R.string.home_empty_hint), color = LocalPalette.current.muted)
-            }
-        }
         LazyColumn(Modifier.fillMaxSize().testTag("recordings"), state = list, contentPadding = padding) {
             items(recordings.orEmpty(), key = { it.recording.id }) { item ->
                 RecordingRow(
@@ -106,6 +97,16 @@ fun HomeScreen(
                         placementSpec = tween(250, easing = Settle),
                     ).clickable { onOpen(item.recording.id) },
                 )
+            }
+        }
+        // Drawn after the list: what lies beneath it is hidden from screen readers.
+        if (recordings != null && recordings.isEmpty()) {
+            Column(
+                Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+            ) {
+                Text(stringResource(R.string.home_empty), style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(if (languages.isEmpty()) R.string.home_no_language else R.string.home_empty_hint), color = LocalPalette.current.muted)
             }
         }
     }

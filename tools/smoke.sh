@@ -17,4 +17,4 @@ adb logcat -d -s System.out | grep "ASR " | tee screenshots/asr.txt
 # Fail if the device tests silently did not run.
 ran=$(cat asr/build/outputs/androidTest-results/connected/debug/*.xml app/build/outputs/androidTest-results/connected/debug/*.xml | grep -o '<testcase ' | wc -l)
 echo "device tests run: $ran"
-test "$ran" -ge 23
+test "$ran" -ge 24

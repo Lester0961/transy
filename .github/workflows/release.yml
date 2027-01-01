@@ -108,6 +108,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
+      # Images that translate ARM, so the published file itself is tested, on three Android versions.
       fail-fast: false
       matrix:
         api: [30, 34, 36]
