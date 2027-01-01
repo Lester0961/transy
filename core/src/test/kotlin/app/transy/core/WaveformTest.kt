@@ -45,6 +45,14 @@ class WaveformTest {
         assertTrue(peaks(pcm(ShortArray(16_000)), count = 4).all { it == 0.toByte() })
     }
 
+    /** Speech far from the microphone can sit below the live meter's floor and still be recognised. */
+    @Test
+    fun veryFaintSpeechStillShowsItsShape() {
+        val heights = peaks(pcm(ShortArray(16_000), tone(16_000, 12), tone(16_000, 40)), count = 3).toHeights()
+        assertEquals(0f, heights[0])
+        assertTrue("$heights", heights[1] > 0.1f && heights[2] > heights[1] + 0.1f)
+    }
+
     @Test
     fun handlesEmptyAndVeryShortAudio() {
         assertEquals(PEAK_COUNT, peaks(pcm()).size)
