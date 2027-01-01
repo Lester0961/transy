@@ -12,3 +12,8 @@
 
 ## Layout
 - `core` pure Kotlin logic, `asr` TinyASR bridge, `app` Android app, `worker` Cloudflare Worker, `tools` scripts.
+
+## Releasing
+- Raise `versionCode` and `versionName`, add `.github/release-notes/<tag>.md`, then push the tag.
+- The signing key lives outside the repository and in GitHub secrets. Never commit it or print its password.
+- `gh workflow run release.yml` runs everything except publishing.
