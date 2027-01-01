@@ -51,7 +51,7 @@ export function tellStory(player: Player) {
   let centred: Fin[] = [];
   let spaced: Fin[] = [];
   let landed: Fin[] = [];
-  let phoneBox = { x: 0, y: 0, w: 0 };
+  let phoneBox = { x: 0, y: 0, w: 0, h: 0 };
   const glow = new Float32Array(COUNT);
   const played = new Float32Array(COUNT);
 
@@ -121,7 +121,7 @@ export function tellStory(player: Player) {
     // The phone, and where its playback bar is: the bars finish exactly on top of the app's own.
     const phoneHeight = Math.min(height * 0.84, 780);
     const phoneWidth = (phoneHeight * screen.width) / screen.height;
-    phoneBox = { x: width * 0.64 - phoneWidth / 2, y: (height - phoneHeight) / 2 + height * 0.02, w: phoneWidth };
+    phoneBox = { x: width * 0.64 - phoneWidth / 2, y: (height - phoneHeight) / 2, w: phoneWidth, h: phoneHeight };
     const unit = phoneWidth / screen.width;
     const bar = {
       left: phoneBox.x + screen.scrubber.left * unit,
@@ -136,7 +136,6 @@ export function tellStory(player: Player) {
       const w = slot * 0.56;
       return { x: bar.left + pair * slot + slot * 0.22 + w / 2, y: bar.top + bar.height / 2, w, h: Math.max(level * bar.height, w), d: w };
     });
-    phone.style.width = `${phoneWidth}px`;
   }
 
   const begun = performance.now();
@@ -172,6 +171,7 @@ export function tellStory(player: Player) {
       return fin;
     });
 
+    const slide = ramp(p, 0.6, 0.76);
     const frame: Frame = {
       fins,
       cx: width / 2,
@@ -181,6 +181,8 @@ export function tellStory(player: Player) {
       glow,
       played,
       shadow: 0.9 * (1 - apart),
+      ink: land,
+      screen: slide > 0 ? { ...phoneBox, y: phoneBox.y + (1 - slide) * height } : null,
     };
     const startedAt = performance.now();
     glass.render(frame);
@@ -194,8 +196,7 @@ export function tellStory(player: Player) {
       }
     }
 
-    canvas.style.opacity = String(1 - ramp(p, 0.87, 0.93));
-    title.style.opacity = String(ramp(p, 0.1, 0.18));
+    title.style.opacity = String(ramp(p, 0.1, 0.18) * (1 - ramp(p, 0.6, 0.66)));
     control.style.opacity = String(1 - ramp(p, 0.6, 0.66));
     control.style.visibility = p > 0.66 ? 'hidden' : 'visible';
     const fades = [
@@ -204,10 +205,6 @@ export function tellStory(player: Player) {
       ramp(p, 0.76, 0.84),
     ];
     captions.forEach((caption, i) => (caption.style.opacity = String(fades[i])));
-
-    const slide = ramp(p, 0.6, 0.76);
-    phone.style.opacity = String(slide);
-    phone.style.transform = `translate3d(${phoneBox.x}px, ${phoneBox.y + (1 - slide) * height * 0.08}px, 0)`;
 
     const toBars = ramp(p, 0.24, 0.42);
     const gone = ramp(p, 0.6, 0.66);
@@ -231,6 +228,11 @@ export function tellStory(player: Player) {
     }
   }
 
+  const picture = phone.querySelector('img')!;
+  void picture.decode().then(() => {
+    glass.setScreen(picture, screen.scrubber, screen.width);
+    request();
+  });
   const relayout = () => {
     layout();
     request();

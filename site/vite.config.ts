@@ -7,7 +7,7 @@ const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;
 interface Sample {
   durationMs: number;
   peaks: number[];
-  words: { text: string; start: number; end: number; join: boolean }[];
+  words: { text: string; start: number; end: number }[];
 }
 
 /** A flat waveform drawn at build time, so it shows without JavaScript. Pairs of peaks make 80 bars, as in the app. */
@@ -22,7 +22,7 @@ function wave(name: string, sample: Sample): string {
 
 const words = (sample: Sample) =>
   sample.words
-    .map((w) => `<li${w.join ? ' class="join"' : ''}><button type="button" data-start="${w.start}" data-end="${w.end}">${escape(w.text)}</button></li>`)
+    .map((w) => `<li><button type="button" data-start="${w.start}">${escape(w.text)}</button></li>`)
     .join('');
 
 function page(): Plugin {

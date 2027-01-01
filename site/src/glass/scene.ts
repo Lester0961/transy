@@ -43,6 +43,10 @@ export interface Frame {
   /** Per bar: 0 before the voice reaches it, 1 after. */
   played: Float32Array;
   shadow: number;
+  /** How far the bars have settled into the app's timeline, 0 to 1. */
+  ink: number;
+  /** The app screenshot behind the bars, by its top left corner; null while out of sight. */
+  screen: { x: number; y: number; w: number; h: number } | null;
 }
 
 const NIGHT = 0x0b1412;
@@ -50,6 +54,7 @@ const FOV = 20;
 const BOX = 10;
 const RADIUS = 2.4;
 const DEPTH_BEHIND = 320;
+const SCREEN_DEPTH = 24;
 
 function softStudio(renderer: WebGLRenderer) {
   const room = new Scene();
@@ -81,11 +86,17 @@ function backdropTexture() {
   const g = canvas.getContext('2d')!;
   g.fillStyle = '#0b1412';
   g.fillRect(0, 0, 1024, 512);
+  // Squashed, so that the light has faded out before the edges of the plane.
+  g.save();
+  g.translate(512, 256);
+  g.scale(1, 0.5);
+  g.translate(-512, -256);
   const pool = g.createRadialGradient(512, 256, 0, 512, 256, 500);
   pool.addColorStop(0, 'rgba(54, 124, 106, 0.85)');
   pool.addColorStop(1, 'rgba(11, 20, 18, 0)');
   g.fillStyle = pool;
-  g.fillRect(0, 0, 1024, 512);
+  g.fillRect(0, -256, 1024, 1024);
+  g.restore();
   g.filter = 'blur(9px)';
   const band = (y: number, height: number, style: string, from: number, to: number) => {
     const fade = g.createLinearGradient(from, 0, to, 0);
@@ -102,6 +113,26 @@ function backdropTexture() {
   band(344, 8, 'rgba(232, 255, 248, 0.5)', 240, 860);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+/** The screenshot with rounded corners and without its own waveform: the glass bars take that place. */
+function screenTexture(image: HTMLImageElement, bar: { left: number; top: number; width: number; height: number }, source: number) {
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const g = canvas.getContext('2d')!;
+  g.beginPath();
+  g.roundRect(0, 0, canvas.width, canvas.height, canvas.width * 0.1);
+  g.clip();
+  g.drawImage(image, 0, 0);
+  const k = canvas.width / source;
+  const [r, gr, b] = g.getImageData(Math.round(bar.left * k) + 1, Math.round(bar.top * k) - 3, 1, 1).data;
+  g.fillStyle = `rgb(${r} ${gr} ${b})`;
+  g.fillRect(bar.left * k - 2, bar.top * k, bar.width * k + 4, bar.height * k);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 8;
   return texture;
 }
 
@@ -135,6 +166,10 @@ export function createGlass(canvas: HTMLCanvasElement, count: number) {
     new MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }),
   );
   scene.add(shadow);
+
+  const screen = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ alphaTest: 0.5, toneMapped: false }));
+  screen.visible = false;
+  scene.add(screen);
 
   // A small rounded box, stretched in the shader so that every size keeps the same soft corner.
   const geometry = new RoundedBoxGeometry(BOX, BOX, BOX, 3, RADIUS);
@@ -185,6 +220,7 @@ export function createGlass(canvas: HTMLCanvasElement, count: number) {
   const clear = new Color(0xffffff);
   const deep = new Color(0x69c7b4);
   const tint = new Color();
+  const settled = new Color(0x2f8f7e);
   const matrix = new Matrix4();
   const at = new Vector3();
   const scale = new Vector3();
@@ -194,6 +230,11 @@ export function createGlass(canvas: HTMLCanvasElement, count: number) {
   let distance = 1;
 
   return {
+    setScreen(image: HTMLImageElement, bar: { left: number; top: number; width: number; height: number }, source: number) {
+      screen.material.map = screenTexture(image, bar, source);
+      screen.material.needsUpdate = true;
+    },
+
     resize(w: number, h: number, ratio: number) {
       width = w;
       height = h;
@@ -219,7 +260,7 @@ export function createGlass(canvas: HTMLCanvasElement, count: number) {
         at.set(fin.x - frame.cx, frame.cy - fin.y, 0);
         matrix.compose(at, upright, scale.setScalar(k));
         bars.setMatrixAt(i, matrix);
-        bars.setColorAt(i, tint.copy(clear).lerp(deep, frame.played[i]));
+        bars.setColorAt(i, tint.copy(clear).lerp(deep, frame.played[i]).lerp(settled, frame.ink));
         glow.setX(i, frame.glow[i]);
       });
       half.needsUpdate = true;
@@ -234,6 +275,15 @@ export function createGlass(canvas: HTMLCanvasElement, count: number) {
       shadow.position.set(originX, originY - tallest / 2 - 34, -60);
       shadow.scale.set(width * 0.92, 70, 1);
       shadow.material.opacity = frame.shadow;
+
+      screen.visible = !!frame.screen && !!screen.material.map;
+      if (frame.screen) {
+        const { x, y, w, h } = frame.screen;
+        // Pushed back behind the bars, and scaled so that it still covers the same pixels.
+        const far = (distance + SCREEN_DEPTH) / distance;
+        screen.position.set((x + w / 2 - width / 2) * far, (height / 2 - y - h / 2) * far, -SCREEN_DEPTH);
+        screen.scale.set(w * far, h * far, 1);
+      }
 
       renderer.render(scene, camera);
     },

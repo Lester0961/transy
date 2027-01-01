@@ -167,8 +167,8 @@ h1 { font-size: clamp(2.6rem, 6.2vw, 5.75rem); letter-spacing: -0.015em; }
 .held-mode .held > .words li { position: absolute; top: 0; left: 0; white-space: nowrap; opacity: 0; will-change: transform, opacity; }
 .held-mode .held > .words li + li::before { content: none; }
 .held-mode .held > .words button { pointer-events: auto; font-size: clamp(0.95rem, 1.15vw, 1.2rem); }
-.held-mode .phone { position: absolute; top: 0; left: 0; width: auto; margin: 0; opacity: 0; will-change: transform, opacity; }
-.held-mode .phone img { width: 100%; height: auto; border-radius: 2.25rem; }
+/* The screenshot is drawn inside the glass scene; the element stays for its description. */
+.held-mode .phone { position: absolute; top: 0; left: 0; width: 1px; margin: 0; opacity: 0; overflow: hidden; }
 
 /* The pale rest of the page. */
 .paper section { padding: clamp(4rem, 10vw, 9rem) var(--side) 0; }

@@ -59,7 +59,7 @@ await shoot(desktop, 'd-00-opening');
 await listenAt(desktop, 0.62);
 await shoot(desktop, 'd-01-opening-playing');
 await listenAt(desktop, 0);
-for (const p of [0.1, 0.2, 0.31, 0.5, 0.7, 0.8, 0.86, 0.97]) {
+for (const p of [0.1, 0.2, 0.31, 0.5, 0.68, 0.74, 0.86, 0.97]) {
   await story(desktop, p);
   await shoot(desktop, `d-story-${String(Math.round(p * 100)).padStart(2, '0')}`);
 }
@@ -73,7 +73,7 @@ await shoot(laptop, 'l-00-opening');
 await story(laptop, 0.5);
 await shoot(laptop, 'l-story-50');
 
-const phone = await open({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const phone = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 await phone.screenshot({ path: `${OUT}/m-full.png`, fullPage: true });
 const still = await open({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 await still.screenshot({ path: `${OUT}/r-reduced-motion.png`, fullPage: true });
