@@ -28,3 +28,4 @@ asr/src/androidTest/assets/
 app/src/androidTest/assets/
 
 .taste-skill/
+!site/public/audio/*.m4a
