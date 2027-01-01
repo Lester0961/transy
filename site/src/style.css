@@ -177,7 +177,7 @@ h1 { font-size: clamp(2.6rem, 6.2vw, 5.75rem); letter-spacing: -0.015em; }
 
 .compare { display: grid; gap: 2.5rem; }
 /* A single column that may shrink, so that very large text wraps and does not push the page wider. */
-.compare, .try, .next, .inapp, .samples article, .demo, .steps, footer { grid-template-columns: minmax(0, 1fr); }
+.compare, .try, .next, .inapp, .samples article, .demo, .steps, .intro, .search, footer { grid-template-columns: minmax(0, 1fr); }
 .samples { display: grid; gap: 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
 .samples article { display: grid; gap: 1rem; align-content: start; }
 .paper .wave { fill: rgb(16 32 28 / 0.35); height: 5rem; }
@@ -230,7 +230,7 @@ th[scope='row'] { font-weight: 600; width: 40%; }
 .languages b { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; }
 .search { display: grid; gap: 0.35rem; font-weight: 600; }
 .search[hidden] { display: none; }
-.search input { min-height: 3rem; padding: 0 1rem; border: 1px solid rgb(16 32 28 / 0.35); border-radius: 999px; background: var(--pale); font-weight: 400; }
+.search input { width: 100%; min-width: 0; min-height: 3rem; padding: 0 1rem; border: 1px solid rgb(16 32 28 / 0.35); border-radius: 999px; background: var(--pale); font-weight: 400; }
 .found { font-size: 0.9375rem; color: var(--muted); min-height: 1.5em; }
 
 .next ul { padding-left: 1.2rem; font-size: 1.15rem; display: grid; gap: 0.4rem; }
